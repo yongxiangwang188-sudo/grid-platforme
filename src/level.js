@@ -1,0 +1,57 @@
+import { TILE } from './constants.js';
+
+export const CELL = {
+  EMPTY: 0,
+  SOLID: 1,
+  CRUMBLE: 2,
+  COIN: 3,
+  HEART: 4,
+  INVINCIBLE: 5,
+  BIG: 6,
+  SPAWN: 7,
+  EXIT: 8,
+};
+
+const CHAR_MAP = {
+  '.': CELL.EMPTY,
+  '#': CELL.SOLID,
+  'C': CELL.CRUMBLE,
+  'o': CELL.COIN,
+  'H': CELL.HEART,
+  'I': CELL.INVINCIBLE,
+  'B': CELL.BIG,
+  'P': CELL.SPAWN,
+  'E': CELL.EXIT,
+};
+
+export function charFor(cell) {
+  for (const [ch, c] of Object.entries(CHAR_MAP)) {
+    if (c === cell) return ch;
+  }
+  return '.';
+}
+
+export function parseLevel(def) {
+  const grid = def.grid.map((row) => row.split('').map((ch) => {
+    const c = CHAR_MAP[ch];
+    if (c === undefined) throw new Error(`Unknown tile char: ${ch}`);
+    return c;
+  }));
+  const height = grid.length;
+  const width = grid[0].length;
+  let spawn = { x: 0, y: 0 };
+  let exit = { x: 0, y: 0 };
+  for (let r = 0; r < height; r++) {
+    for (let c = 0; c < width; c++) {
+      if (grid[r][c] === CELL.SPAWN) spawn = { x: c * TILE, y: r * TILE };
+      if (grid[r][c] === CELL.EXIT) exit = { x: c * TILE, y: r * TILE };
+    }
+  }
+  const enemies = (def.enemies ?? []).map((e) => ({ ...e, startX: e.startX ?? e.x, dead: false }));
+  const spikes = (def.spikes ?? []).map((s) => ({ ...s, startY: s.startY ?? s.y }));
+  return {
+    grid,
+    initialGrid: grid.map((row) => row.slice()),
+    width, height, spawn, exit, enemies, spikes,
+  };
+}
