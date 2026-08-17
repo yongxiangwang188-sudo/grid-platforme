@@ -1,0 +1,16 @@
+export const TILE = 32;
+export const GRAVITY = 1500;
+export const MOVE_SPEED = 200;
+export const JUMP_SPEED = 520;
+export const STOMP_BOUNCE = 300;
+export const PLAYER_W = 24;
+export const PLAYER_H = 32;
+export const PLAYER_H_CROUCH = 20;
+export const INITIAL_LIVES = 3;
+export const TIME_LIMIT = 60;
+export const INVINCIBLE_DURATION = 5;
+export const BIG_DURATION = 10;
+export const CRUMBLE_DELAY = 0.5;
+export const SPIKE_SPEED = 80;
+export const ENEMY_SPEED = 60;
+export const COIN_SCORE = 10;
