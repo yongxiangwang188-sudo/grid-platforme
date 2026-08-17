@@ -76,3 +76,11 @@ test('spike 默认 startY 回退', () => {
   const lv = parseLevel(def);
   assert.equal(lv.spikes[0].startY, 20);
 });
+
+test('空关卡抛错', () => {
+  assert.throws(() => parseLevel({ grid: [], enemies: [], spikes: [] }), /Empty level grid/);
+});
+
+test('行长度不一致抛错', () => {
+  assert.throws(() => parseLevel({ grid: ['###', '#', '#####'], enemies: [], spikes: [] }), /equal length/);
+});

@@ -38,7 +38,9 @@ export function parseLevel(def) {
     return c;
   }));
   const height = grid.length;
+  if (height === 0) throw new Error('Empty level grid');
   const width = grid[0].length;
+  if (grid.some((row) => row.length !== width)) throw new Error('Level grid rows must have equal length');
   let spawn = { x: 0, y: 0 };
   let exit = { x: 0, y: 0 };
   for (let r = 0; r < height; r++) {
