@@ -17,6 +17,7 @@ let phase = 'playing';
 let game = null;
 
 function startLevel(index) {
+  particles.list.length = 0;
   game = createGame(parseLevel(LEVELS[index]), {
     lives: run.lives,
     score: run.score,
