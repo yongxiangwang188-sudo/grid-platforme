@@ -4,8 +4,9 @@ import {
   drawSky, drawSandDune, drawBlock, drawCoin, drawHeart,
   drawPowerup, drawSpike, drawEnemy, drawPlayer, drawGate,
 } from './sprites.js';
+import { drawParticles } from './particles.js';
 
-export function render(ctx, game, canvasW, canvasH, t) {
+export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = null) {
   drawSky(ctx, canvasW, canvasH, t);
   drawSandDune(ctx, canvasW, canvasH, canvasH * 0.62, 14, 'rgba(196,140,80,0.5)', t);
   drawSandDune(ctx, canvasW, canvasH, canvasH * 0.74, 10, 'rgba(168,112,58,0.6)', t);
@@ -16,7 +17,7 @@ export function render(ctx, game, canvasW, canvasH, t) {
     for (let c = 0; c < level.width; c++) {
       const cell = level.grid[r][c];
       if (cell === CELL.EMPTY || cell === CELL.SPAWN) continue;
-      const x = c * TILE, y = r * TILE;
+      const x = c * TILE - camX, y = r * TILE;
       if (cell === CELL.SOLID || cell === CELL.CRUMBLE) {
         drawBlock(ctx, x, y, TILE, cell === CELL.CRUMBLE, t);
       } else if (cell === CELL.COIN) {
@@ -34,18 +35,18 @@ export function render(ctx, game, canvasW, canvasH, t) {
   }
 
   for (const s of level.spikes) {
-    drawSpike(ctx, s.x, s.y, s.w, s.h);
+    drawSpike(ctx, s.x - camX, s.y, s.w, s.h);
   }
 
   for (const e of level.enemies) {
     if (e.dead) continue;
-    drawEnemy(ctx, e.x, e.y, e.w, e.h, t);
+    drawEnemy(ctx, e.x - camX, e.y, e.w, e.h, t);
   }
 
   const big = game.big > 0;
   const pw = big ? player.w * 1.6 : player.w;
   const ph = big ? player.h * 1.6 : player.h;
-  const px = player.x - (pw - player.w) / 2;
+  const px = player.x - (pw - player.w) / 2 - camX;
   const py = player.y - (ph - player.h) / 2;
   drawPlayer(ctx, px, py, pw, ph, t, {
     big,
@@ -54,6 +55,8 @@ export function render(ctx, game, canvasW, canvasH, t) {
     vy: player.vy,
     onGround: player.onGround,
   });
+
+  if (particles) drawParticles(ctx, particles, camX);
 
   ctx.fillStyle = '#3a2412';
   ctx.font = 'bold 16px monospace';

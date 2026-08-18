@@ -4,11 +4,13 @@ import { createInput } from './input.js';
 import { render } from './renderer.js';
 import { loadBest, saveBest } from './score.js';
 import { LEVELS, TOTAL_LEVELS } from './levels.js';
-import { INITIAL_LIVES } from './constants.js';
+import { INITIAL_LIVES, TILE } from './constants.js';
+import { createParticleSystem, burst, updateParticles } from './particles.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const input = createInput(window);
+const particles = createParticleSystem();
 
 const run = { levelIndex: 0, lives: INITIAL_LIVES, score: 0, coins: 0 };
 let phase = 'playing';
@@ -32,6 +34,31 @@ function resetRun() {
 }
 
 startLevel(0);
+
+function cameraX() {
+  const worldW = game.level.width * TILE;
+  if (worldW <= canvas.width) return 0;
+  const target = game.player.x + game.player.w / 2 - canvas.width / 2;
+  return Math.max(0, Math.min(target, worldW - canvas.width));
+}
+
+function spawnEffects(events) {
+  for (const ev of events) {
+    if (ev.type === 'coin') {
+      burst(particles, ev.x, ev.y, { count: 8, speed: 90, life: 0.5, size: 3, gravity: -120, colors: ['#ffd24a', '#fff3b0', '#f5a623'] });
+    } else if (ev.type === 'heart') {
+      burst(particles, ev.x, ev.y, { count: 10, speed: 100, life: 0.7, size: 4, gravity: -80, colors: ['#ff8a9e', '#e84a5f', '#ffffff'] });
+    } else if (ev.type === 'stomp' || ev.type === 'kill') {
+      burst(particles, ev.x, ev.y, { count: 20, speed: 180, life: 0.6, size: 5, gravity: 400, colors: ['#e74c3c', '#f39c12', '#c0392b', '#8e44ad'] });
+    } else if (ev.type === 'invincible') {
+      burst(particles, ev.x, ev.y, { count: 16, speed: 150, life: 0.6, size: 4, colors: ['#b3a4ff', '#7b68ee', '#ffffff'] });
+    } else if (ev.type === 'big') {
+      burst(particles, ev.x, ev.y, { count: 16, speed: 150, life: 0.6, size: 4, colors: ['#8cf0b0', '#2ecc71', '#ffffff'] });
+    } else if (ev.type === 'win') {
+      burst(particles, ev.x, ev.y, { count: 30, speed: 200, life: 1.0, size: 5, colors: ['#ffd24a', '#fff3b0', '#ffb52e', '#ffffff'] });
+    }
+  }
+}
 
 function overlay(title, lines, keyHint) {
   ctx.fillStyle = 'rgba(0,0,0,0.62)';
@@ -63,9 +90,11 @@ function loop(now) {
   const t = now / 1000;
 
   if (phase === 'playing') {
-    stepGame(game, input.state, dt);
+    const events = stepGame(game, input.state, dt);
     input.clearJump();
-    render(ctx, game, canvas.width, canvas.height, t);
+    spawnEffects(events);
+    updateParticles(particles, dt);
+    render(ctx, game, canvas.width, canvas.height, t, cameraX(), particles);
 
     if (game.status === 'won') {
       run.lives = game.lives;
@@ -84,7 +113,8 @@ function loop(now) {
       phase = 'gameover';
     }
   } else if (phase === 'levelClear') {
-    render(ctx, game, canvas.width, canvas.height, t);
+    updateParticles(particles, dt);
+    render(ctx, game, canvas.width, canvas.height, t, cameraX(), particles);
     overlay(`第 ${run.levelIndex + 1} 关通过！`, [
       `得分 ${run.score}（最高 ${loadBest(window.localStorage)}）`,
       `生命 ${run.lives}`,
@@ -94,14 +124,16 @@ function loop(now) {
       startLevel(run.levelIndex);
     }
   } else if (phase === 'gameover') {
-    render(ctx, game, canvas.width, canvas.height, t);
+    updateParticles(particles, dt);
+    render(ctx, game, canvas.width, canvas.height, t, cameraX(), particles);
     overlay('游戏结束', [`得分 ${run.score}（最高 ${loadBest(window.localStorage)}）`], '按空格重新开始');
     if (handleSpace()) {
       resetRun();
       startLevel(0);
     }
   } else if (phase === 'victory') {
-    render(ctx, game, canvas.width, canvas.height, t);
+    updateParticles(particles, dt);
+    render(ctx, game, canvas.width, canvas.height, t, cameraX(), particles);
     overlay('恭喜通关全部关卡！', [
       `总分 ${run.score}`,
       `最高分 ${loadBest(window.localStorage)}`,
