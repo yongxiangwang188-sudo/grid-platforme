@@ -6,14 +6,16 @@ import { CELL } from './level.js';
 import { createPlayer, stepPlayer, rectsOverlap } from './physics.js';
 import { stepEnemy, stepSpike } from './entities.js';
 
-export function createGame(level) {
+export function createGame(level, opts = {}) {
+  const timeLimit = opts.timeLimit ?? level.timeLimit ?? TIME_LIMIT;
   return {
     level,
     player: createPlayer(level.spawn.x, level.spawn.y),
-    lives: INITIAL_LIVES,
-    coins: 0,
-    score: 0,
-    timeLeft: TIME_LIMIT,
+    lives: opts.lives ?? INITIAL_LIVES,
+    coins: opts.coins ?? 0,
+    score: opts.score ?? 0,
+    timeLeft: timeLimit,
+    timeLimit,
     status: 'playing',
     invincible: 0,
     big: 0,
@@ -110,7 +112,7 @@ function collect(game, events) {
 
 function resetLevel(game) {
   respawn(game);
-  game.timeLeft = TIME_LIMIT;
+  game.timeLeft = game.timeLimit;
   game.invincible = 0;
   game.big = 0;
   game.crumbleTimers.clear();

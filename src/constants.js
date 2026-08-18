@@ -14,3 +14,4 @@ export const CRUMBLE_DELAY = 0.5;
 export const SPIKE_SPEED = 80;
 export const ENEMY_SPEED = 60;
 export const COIN_SCORE = 10;
+export const TOTAL_LEVELS = 5;

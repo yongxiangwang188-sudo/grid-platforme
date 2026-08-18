@@ -220,3 +220,18 @@ test('重开后恢复网格与敌怪位置', () => {
   assert.equal(g.level.enemies[0].dead, false);
   assert.equal(g.level.enemies[0].x, 2 * TILE);
 });
+
+test('createGame 接受自定义生命/分数/时限', () => {
+  const g = createGame(makeLevel(), { lives: 5, score: 100, coins: 7, timeLimit: 45 });
+  assert.equal(g.lives, 5);
+  assert.equal(g.score, 100);
+  assert.equal(g.coins, 7);
+  assert.equal(g.timeLeft, 45);
+});
+
+test('超时后重置为关卡时限', () => {
+  const g = createGame(makeLevel(), { timeLimit: 30 });
+  g.timeLeft = 0.01;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.timeLeft, 30);
+});
