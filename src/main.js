@@ -61,6 +61,16 @@ function spawnEffects(events) {
       burst(particles, ev.x, ev.y, { count: 12, speed: 140, life: 0.5, size: 3, gravity: -60, colors: ['#8cf0b0', '#5dce6b', '#ffffff'] });
     } else if (ev.type === 'portal') {
       burst(particles, ev.x, ev.y, { count: 18, speed: 160, life: 0.6, size: 4, colors: ['#b3a4ff', '#f0a8d0', '#ffffff'] });
+    } else if (ev.type === 'shoe') {
+      burst(particles, ev.x, ev.y, { count: 12, speed: 130, life: 0.5, size: 3, colors: ['#ffb52e', '#ffd24a', '#ffffff'] });
+    } else if (ev.type === 'shield') {
+      burst(particles, ev.x, ev.y, { count: 14, speed: 120, life: 0.6, size: 4, colors: ['#5bc0ff', '#3aa5e0', '#ffffff'] });
+    } else if (ev.type === 'magnet') {
+      burst(particles, ev.x, ev.y, { count: 12, speed: 120, life: 0.6, size: 4, colors: ['#e04a4a', '#ff6b6b', '#ffffff'] });
+    } else if (ev.type === 'dash') {
+      burst(particles, ev.x, ev.y, { count: 16, speed: 200, life: 0.5, size: 4, colors: ['#ffb52e', '#ffd24a', '#ffffff'] });
+    } else if (ev.type === 'fan') {
+      burst(particles, ev.x, ev.y, { count: 4, speed: 60, life: 0.4, size: 2, gravity: -200, colors: ['#cde', '#ffffff'] });
     }
   }
 }

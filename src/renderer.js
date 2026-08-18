@@ -4,6 +4,8 @@ import {
   drawSky, drawSandDune, drawBlock, drawCoin, drawHeart,
   drawPowerup, drawSpike, drawEnemy, drawPlayer, drawGate,
   drawBouncePad, drawTrampoline, drawPlatform, drawPortal,
+  drawShoe, drawFan, drawBoost, drawIce, drawFlicker,
+  drawShieldIcon, drawMagnetIcon, drawDashIcon, drawPendulum,
 } from './sprites.js';
 import { drawParticles } from './particles.js';
 
@@ -35,6 +37,22 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
         drawBouncePad(ctx, x, y, TILE, t);
       } else if (cell === CELL.TRAMPOLINE) {
         drawTrampoline(ctx, x, y, TILE, t);
+      } else if (cell === CELL.SHOE) {
+        drawShoe(ctx, x, y, TILE, t);
+      } else if (cell === CELL.FAN) {
+        drawFan(ctx, x, y, TILE, t);
+      } else if (cell === CELL.BOOST) {
+        drawBoost(ctx, x, y, TILE, t);
+      } else if (cell === CELL.ICE) {
+        drawIce(ctx, x, y, TILE, t);
+      } else if (cell === CELL.FLICKER) {
+        drawFlicker(ctx, x, y, TILE, t);
+      } else if (cell === CELL.SHIELD) {
+        drawShieldIcon(ctx, x, y, TILE, t);
+      } else if (cell === CELL.MAGNET) {
+        drawMagnetIcon(ctx, x, y, TILE, t);
+      } else if (cell === CELL.DASH) {
+        drawDashIcon(ctx, x, y, TILE, t);
       }
     }
   }
@@ -46,6 +64,10 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
   for (const pt of level.portals) {
     drawPortal(ctx, pt.ax - camX, pt.ay, TILE, t, '#8a5cf6');
     drawPortal(ctx, pt.bx - camX, pt.by, TILE, t, '#f65ca8');
+  }
+
+  for (const p of level.pendulums) {
+    drawPendulum(ctx, p.x - camX, p.y, p.w, p.h, t, p.cx - camX, p.cy);
   }
 
   for (const s of level.spikes) {
@@ -69,6 +91,18 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
     vy: player.vy,
     onGround: player.onGround,
   });
+
+  if (game.shield) {
+    ctx.save();
+    ctx.strokeStyle = '#5bc0ff';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = '#5bc0ff';
+    ctx.shadowBlur = 8;
+    ctx.beginPath();
+    ctx.arc(px + pw / 2, py + ph / 2, ph * 0.7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   if (particles) drawParticles(ctx, particles, camX);
 
