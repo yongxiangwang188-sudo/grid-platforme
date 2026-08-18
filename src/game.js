@@ -69,7 +69,9 @@ function tilesUnder(player) {
 
 function reviveInPlace(game) {
   const p = game.player;
-  if (p.lastSafe) { p.x = p.lastSafe.x; p.y = p.lastSafe.y; }
+  const safe = p.lastSafe ?? { x: game.level.spawn.x, y: game.level.spawn.y };
+  p.x = safe.x;
+  p.y = safe.y;
   p.vx = 0;
   p.vy = 0;
 }
@@ -113,8 +115,8 @@ function resetLevel(game) {
   game.big = 0;
   game.crumbleTimers.clear();
   game.level.grid = game.level.initialGrid.map((row) => row.slice());
-  for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.vx || 0; }
-  for (const s of game.level.spikes) { s.y = s.startY; }
+  for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; }
+  for (const s of game.level.spikes) { s.y = s.startY; s.vy = s.startVy; }
 }
 
 export function stepGame(game, input, dt) {

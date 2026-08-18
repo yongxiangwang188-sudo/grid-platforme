@@ -158,3 +158,65 @@ test('无敌坠落后原地复活', () => {
   stepGame(g, idle, 1 / 60);
   assert.equal(g.lives, INITIAL_LIVES);
 });
+
+test('无敌坠落后恢复到 lastSafe 位置', () => {
+  const g = createGame(makeLevel());
+  g.invincible = INVINCIBLE_DURATION;
+  g.player.x = 32; g.player.y = 0;
+  g.player.lastSafe = { x: 48, y: 16 };
+  g.player.y = 9999;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.player.x, 48);
+  assert.equal(g.player.y, 16);
+});
+
+test('变大不免疫尖刺', () => {
+  const g = createGame(makeLevel({
+    spikes: [{ x: 2 * TILE, y: 2 * TILE, w: TILE, h: TILE, minY: 0, maxY: 100, vy: 0, startY: 2 * TILE }],
+  }));
+  g.big = BIG_DURATION;
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES - 1);
+});
+
+test('无敌免疫怪物接触', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ x: 2 * TILE, y: 3 * TILE - TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 0, startX: 2 * TILE }],
+  }));
+  g.invincible = INVINCIBLE_DURATION;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES);
+});
+
+test('无敌时 damage 返回 false', () => {
+  const g = createGame(makeLevel());
+  g.invincible = INVINCIBLE_DURATION;
+  assert.equal(damage(g), false);
+  assert.equal(g.lives, INITIAL_LIVES);
+});
+
+test('时间耗尽最后一条命游戏结束', () => {
+  const g = createGame(makeLevel());
+  g.lives = 1;
+  g.timeLeft = 0.01;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.status, 'gameover');
+});
+
+test('重开后恢复网格与敌怪位置', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ x: 2 * TILE, y: 3 * TILE - TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 60, startX: 2 * TILE }],
+  }));
+  g.level.grid[3][2] = CELL.EMPTY;
+  g.level.enemies[0].dead = true;
+  g.level.enemies[0].x = 99;
+  g.timeLeft = 0.01;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.grid[3][2], CELL.SOLID);
+  assert.equal(g.level.enemies[0].dead, false);
+  assert.equal(g.level.enemies[0].x, 2 * TILE);
+});

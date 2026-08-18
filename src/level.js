@@ -49,8 +49,8 @@ export function parseLevel(def) {
       if (grid[r][c] === CELL.EXIT) exit = { x: c * TILE, y: r * TILE };
     }
   }
-  const enemies = (def.enemies ?? []).map((e) => ({ ...e, startX: e.startX ?? e.x, dead: false }));
-  const spikes = (def.spikes ?? []).map((s) => ({ ...s, startY: s.startY ?? s.y }));
+  const enemies = (def.enemies ?? []).map((e) => ({ ...e, startX: e.startX ?? e.x, startVx: e.startVx ?? e.vx, dead: false }));
+  const spikes = (def.spikes ?? []).map((s) => ({ ...s, startY: s.startY ?? s.y, startVy: s.startVy ?? s.vy }));
   return {
     grid,
     initialGrid: grid.map((row) => row.slice()),
