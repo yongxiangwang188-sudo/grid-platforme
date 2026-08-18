@@ -1,6 +1,6 @@
 import { TILE } from './constants.js';
 
-const G = 11 * TILE - TILE;
+const G = 10 * TILE;
 
 export const LEVELS = [
   {

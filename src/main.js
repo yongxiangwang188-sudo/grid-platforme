@@ -4,12 +4,13 @@ import { createInput } from './input.js';
 import { render } from './renderer.js';
 import { loadBest, saveBest } from './score.js';
 import { LEVELS, TOTAL_LEVELS } from './levels.js';
+import { INITIAL_LIVES } from './constants.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const input = createInput(window);
 
-const run = { levelIndex: 0, lives: 3, score: 0, coins: 0 };
+const run = { levelIndex: 0, lives: INITIAL_LIVES, score: 0, coins: 0 };
 let phase = 'playing';
 let game = null;
 
@@ -25,7 +26,7 @@ function startLevel(index) {
 
 function resetRun() {
   run.levelIndex = 0;
-  run.lives = 3;
+  run.lives = INITIAL_LIVES;
   run.score = 0;
   run.coins = 0;
 }
@@ -77,6 +78,8 @@ function loop(now) {
         phase = 'levelClear';
       }
     } else if (game.status === 'gameover') {
+      run.score = game.score;
+      run.lives = game.lives;
       saveBest(window.localStorage, game.score);
       phase = 'gameover';
     }
