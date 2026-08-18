@@ -3,6 +3,7 @@ import { CELL } from './level.js';
 import {
   drawSky, drawSandDune, drawBlock, drawCoin, drawHeart,
   drawPowerup, drawSpike, drawEnemy, drawPlayer, drawGate,
+  drawBouncePad, drawTrampoline, drawPlatform, drawPortal,
 } from './sprites.js';
 import { drawParticles } from './particles.js';
 
@@ -30,8 +31,21 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
         drawPowerup(ctx, x, y, TILE, 'big', t);
       } else if (cell === CELL.EXIT) {
         drawGate(ctx, x, y, TILE, t);
+      } else if (cell === CELL.BOUNCE) {
+        drawBouncePad(ctx, x, y, TILE, t);
+      } else if (cell === CELL.TRAMPOLINE) {
+        drawTrampoline(ctx, x, y, TILE, t);
       }
     }
+  }
+
+  for (const p of level.platforms) {
+    drawPlatform(ctx, p.x - camX, p.y, p.w, p.h);
+  }
+
+  for (const pt of level.portals) {
+    drawPortal(ctx, pt.ax - camX, pt.ay, TILE, t, '#8a5cf6');
+    drawPortal(ctx, pt.bx - camX, pt.by, TILE, t, '#f65ca8');
   }
 
   for (const s of level.spikes) {

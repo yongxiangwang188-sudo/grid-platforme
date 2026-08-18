@@ -57,6 +57,10 @@ function spawnEffects(events) {
       burst(particles, ev.x, ev.y, { count: 16, speed: 150, life: 0.6, size: 4, colors: ['#8cf0b0', '#2ecc71', '#ffffff'] });
     } else if (ev.type === 'win') {
       burst(particles, ev.x, ev.y, { count: 30, speed: 200, life: 1.0, size: 5, colors: ['#ffd24a', '#fff3b0', '#ffb52e', '#ffffff'] });
+    } else if (ev.type === 'bounce') {
+      burst(particles, ev.x, ev.y, { count: 12, speed: 140, life: 0.5, size: 3, gravity: -60, colors: ['#8cf0b0', '#5dce6b', '#ffffff'] });
+    } else if (ev.type === 'portal') {
+      burst(particles, ev.x, ev.y, { count: 18, speed: 160, life: 0.6, size: 4, colors: ['#b3a4ff', '#f0a8d0', '#ffffff'] });
     }
   }
 }

@@ -316,3 +316,71 @@ export function drawGate(ctx, x, y, size, t) {
     ctx.fill();
   }
 }
+
+export function drawBouncePad(ctx, x, y, size, t) {
+  const cx = x + size / 2;
+  const base = y + size * 0.75;
+  const bounce = Math.sin(t * 6) * 3;
+  const g = ctx.createLinearGradient(0, base - 6, 0, base + 6);
+  g.addColorStop(0, '#5dce6b');
+  g.addColorStop(1, '#1e7a33');
+  ctx.fillStyle = g;
+  ctx.fillRect(x + size * 0.12, base - 4 + bounce, size * 0.76, 8);
+  ctx.fillStyle = '#2f9e44';
+  ctx.fillRect(x + size * 0.2, base - 10 + bounce, size * 0.6, 6);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('⬆', cx, base - 12 + bounce);
+}
+
+export function drawTrampoline(ctx, x, y, size, t) {
+  const cx = x + size / 2;
+  const base = y + size * 0.8;
+  const stretch = Math.sin(t * 5) * 4;
+  ctx.fillStyle = '#2b6cb0';
+  ctx.fillRect(x + size * 0.08, base - 2, size * 0.84, 10);
+  ctx.strokeStyle = '#1a4a80';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x + size * 0.14 + i * size * 0.28, base - 2);
+    ctx.lineTo(x + size * 0.14 + i * size * 0.28, base + 8);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#63b3ed';
+  ctx.beginPath();
+  ctx.ellipse(cx, base - 4 + stretch, size * 0.36, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+export function drawPlatform(ctx, x, y, w, h) {
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#c89a5c');
+  g.addColorStop(1, '#8a5f32');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.fillRect(x, y, w, 3);
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+}
+
+export function drawPortal(ctx, x, y, size, t, color) {
+  const cx = x + size / 2, cy = y + size / 2;
+  const r = size * 0.4;
+  const pulse = 1 + Math.sin(t * 4) * 0.1;
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * pulse, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = color + '55';
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * pulse * 0.7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
