@@ -1,0 +1,196 @@
+import {
+  TILE, INITIAL_LIVES, TIME_LIMIT, COIN_SCORE,
+  INVINCIBLE_DURATION, BIG_DURATION, CRUMBLE_DELAY, STOMP_BOUNCE,
+} from './constants.js';
+import { CELL } from './level.js';
+import { createPlayer, stepPlayer, rectsOverlap } from './physics.js';
+import { stepEnemy, stepSpike } from './entities.js';
+
+export function createGame(level) {
+  return {
+    level,
+    player: createPlayer(level.spawn.x, level.spawn.y),
+    lives: INITIAL_LIVES,
+    coins: 0,
+    score: 0,
+    timeLeft: TIME_LIMIT,
+    status: 'playing',
+    invincible: 0,
+    big: 0,
+    crumbleTimers: new Map(),
+  };
+}
+
+export function damage(game) {
+  if (game.invincible > 0) return false;
+  game.lives -= 1;
+  if (game.lives <= 0) {
+    game.status = 'gameover';
+  } else {
+    respawn(game);
+  }
+  return true;
+}
+
+export function respawn(game) {
+  const p = game.player;
+  p.x = game.level.spawn.x;
+  p.y = game.level.spawn.y;
+  p.vx = 0;
+  p.vy = 0;
+}
+
+export function updateCrumble(game, dt) {
+  for (const [key, t] of game.crumbleTimers) {
+    const nt = t - dt;
+    if (nt <= 0) {
+      const [c, r] = key.split(',').map(Number);
+      game.level.grid[r][c] = CELL.EMPTY;
+      game.crumbleTimers.delete(key);
+    } else {
+      game.crumbleTimers.set(key, nt);
+    }
+  }
+}
+
+function touchCrumble(game, c, r) {
+  const key = `${c},${r}`;
+  if (!game.crumbleTimers.has(key)) game.crumbleTimers.set(key, CRUMBLE_DELAY);
+}
+
+function tilesUnder(player) {
+  const r = Math.floor((player.y + player.h + 0.001) / TILE);
+  const c1 = Math.floor(player.x / TILE);
+  const c2 = Math.floor((player.x + player.w - 0.001) / TILE);
+  const out = [];
+  for (let c = c1; c <= c2; c++) out.push({ c, r });
+  return out;
+}
+
+function reviveInPlace(game) {
+  const p = game.player;
+  if (p.lastSafe) { p.x = p.lastSafe.x; p.y = p.lastSafe.y; }
+  p.vx = 0;
+  p.vy = 0;
+}
+
+function collect(game, events) {
+  const { player, level } = game;
+  const r1 = Math.floor(player.y / TILE);
+  const r2 = Math.floor((player.y + player.h - 0.001) / TILE);
+  const c1 = Math.floor(player.x / TILE);
+  const c2 = Math.floor((player.x + player.w - 0.001) / TILE);
+  for (let r = r1; r <= r2; r++) {
+    for (let c = c1; c <= c2; c++) {
+      if (r < 0 || c < 0 || r >= level.height || c >= level.width) continue;
+      const cell = level.grid[r][c];
+      if (cell === CELL.COIN) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.coins += 1;
+        game.score += COIN_SCORE;
+        events.push({ type: 'coin' });
+      } else if (cell === CELL.HEART) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.lives += 1;
+        events.push({ type: 'heart' });
+      } else if (cell === CELL.INVINCIBLE) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.invincible = INVINCIBLE_DURATION;
+        events.push({ type: 'invincible' });
+      } else if (cell === CELL.BIG) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.big = BIG_DURATION;
+        events.push({ type: 'big' });
+      }
+    }
+  }
+}
+
+function resetLevel(game) {
+  respawn(game);
+  game.timeLeft = TIME_LIMIT;
+  game.invincible = 0;
+  game.big = 0;
+  game.crumbleTimers.clear();
+  game.level.grid = game.level.initialGrid.map((row) => row.slice());
+  for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.vx || 0; }
+  for (const s of game.level.spikes) { s.y = s.startY; }
+}
+
+export function stepGame(game, input, dt) {
+  const events = [];
+  if (game.status !== 'playing') return events;
+  const { player, level } = game;
+
+  if (game.invincible > 0) game.invincible -= dt;
+  if (game.big > 0) game.big -= dt;
+
+  game.timeLeft -= dt;
+  if (game.timeLeft <= 0) {
+    events.push({ type: 'timeout' });
+    damage(game);
+    if (game.status !== 'gameover') resetLevel(game);
+    return events;
+  }
+
+  updateCrumble(game, dt);
+
+  events.push(...stepPlayer(player, input, dt, level));
+
+  for (const { c, r } of tilesUnder(player)) {
+    if (r >= 0 && r < level.height && c >= 0 && c < level.width) {
+      if (level.grid[r][c] === CELL.CRUMBLE) touchCrumble(game, c, r);
+    }
+  }
+
+  if (player.y > level.height * TILE) {
+    if (game.invincible > 0) {
+      reviveInPlace(game);
+      events.push({ type: 'revive' });
+    } else {
+      damage(game);
+      events.push({ type: 'damage' });
+    }
+  }
+
+  for (const e of level.enemies) { if (!e.dead) stepEnemy(e, dt); }
+  for (const s of level.spikes) stepSpike(s, dt);
+
+  for (const e of level.enemies) {
+    if (e.dead) continue;
+    if (!rectsOverlap(player, e)) continue;
+    if (game.big > 0) {
+      e.dead = true;
+      game.score += COIN_SCORE;
+      events.push({ type: 'kill' });
+    } else if (game.invincible > 0) {
+      // 无敌免疫怪物，无事发生
+    } else if (player.vy > 0 && player.y + player.h - e.y < TILE * 0.5) {
+      e.dead = true;
+      player.vy = -STOMP_BOUNCE;
+      game.score += COIN_SCORE;
+      events.push({ type: 'stomp' });
+    } else {
+      damage(game);
+      events.push({ type: 'damage' });
+    }
+  }
+
+  for (const s of level.spikes) {
+    if (rectsOverlap(player, s) && game.invincible <= 0) {
+      damage(game);
+      events.push({ type: 'damage' });
+    }
+  }
+
+  collect(game, events);
+
+  const exitRect = { x: level.exit.x, y: level.exit.y, w: TILE, h: TILE };
+  if (rectsOverlap(player, exitRect)) {
+    game.status = 'won';
+    game.lives += 1;
+    events.push({ type: 'win' });
+  }
+
+  return events;
+}

@@ -1,0 +1,160 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, stepGame, damage, updateCrumble } from '../src/game.js';
+import { parseLevel, CELL } from '../src/level.js';
+import {
+  TILE, INITIAL_LIVES, TIME_LIMIT, COIN_SCORE,
+  INVINCIBLE_DURATION, BIG_DURATION, CRUMBLE_DELAY, PLAYER_H,
+} from '../src/constants.js';
+
+function makeLevel(extra = {}) {
+  return parseLevel({
+    grid: ['........', '........', 'P.....E.', '########'],
+    enemies: [], spikes: [], ...extra,
+  });
+}
+
+const idle = { left: false, right: false, down: false, jump: false };
+
+test('初始状态', () => {
+  const g = createGame(makeLevel());
+  assert.equal(g.lives, INITIAL_LIVES);
+  assert.equal(g.coins, 0);
+  assert.equal(g.score, 0);
+  assert.equal(g.timeLeft, TIME_LIMIT);
+  assert.equal(g.status, 'playing');
+});
+
+test('拾取金币加分', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][2] = CELL.COIN;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.coins, 1);
+  assert.equal(g.score, COIN_SCORE);
+});
+
+test('拾取红心加命', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][2] = CELL.HEART;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES + 1);
+});
+
+test('拾取无敌/变大设置计时', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][2] = CELL.INVINCIBLE;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.invincible > 0);
+
+  const g2 = createGame(makeLevel());
+  g2.player.x = 2 * TILE;
+  g2.player.y = 2 * TILE - PLAYER_H;
+  g2.level.grid[2][2] = CELL.BIG;
+  stepGame(g2, idle, 1 / 60);
+  assert.ok(g2.big > 0);
+});
+
+test('受伤扣命并重生', () => {
+  const g = createGame(makeLevel());
+  const sx = g.level.spawn.x, sy = g.level.spawn.y;
+  g.player.x = 100; g.player.y = 100;
+  damage(g);
+  assert.equal(g.lives, INITIAL_LIVES - 1);
+  assert.equal(g.player.x, sx);
+  assert.equal(g.player.y, sy);
+});
+
+test('命数归零游戏结束', () => {
+  const g = createGame(makeLevel());
+  g.lives = 1;
+  damage(g);
+  assert.equal(g.status, 'gameover');
+});
+
+test('踩顶消灭怪物', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ x: 2 * TILE, y: 2 * TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 0, startX: 2 * TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.player.vy = 5;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.enemies[0].dead, true);
+});
+
+test('侧面撞怪受伤', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ x: 2 * TILE, y: 3 * TILE - TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 0, startX: 2 * TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES - 1);
+});
+
+test('变大一击消灭怪物', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ x: 2 * TILE, y: 2 * TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 0, startX: 2 * TILE }],
+  }));
+  g.big = BIG_DURATION;
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.enemies[0].dead, true);
+});
+
+test('无敌免伤尖刺', () => {
+  const g = createGame(makeLevel({
+    spikes: [{ x: 2 * TILE, y: 2 * TILE, w: TILE, h: TILE, minY: 0, maxY: 100, vy: 0, startY: 2 * TILE }],
+  }));
+  g.invincible = INVINCIBLE_DURATION;
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES);
+});
+
+test('崩塌地板延迟后消失', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.CRUMBLE;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.onGround = true;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.crumbleTimers.size, 1);
+  updateCrumble(g, CRUMBLE_DELAY + 0.1);
+  assert.equal(g.level.grid[3][2], CELL.EMPTY);
+});
+
+test('时间耗尽扣命并重开', () => {
+  const g = createGame(makeLevel());
+  g.timeLeft = 0.01;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES - 1);
+  assert.equal(g.timeLeft, TIME_LIMIT);
+});
+
+test('到达出口胜利并加命', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 6 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.status, 'won');
+  assert.equal(g.lives, INITIAL_LIVES + 1);
+});
+
+test('无敌坠落后原地复活', () => {
+  const g = createGame(makeLevel());
+  g.invincible = INVINCIBLE_DURATION;
+  g.player.x = 32; g.player.y = 0;
+  g.player.lastSafe = { x: 32, y: 0 };
+  g.player.y = 9999;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES);
+});
