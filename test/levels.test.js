@@ -32,15 +32,9 @@ test('每关敌怪与尖刺数量随关卡递增', () => {
   }
 });
 
-test('每关敌怪与尖刺速度随关卡递增', () => {
-  for (let i = 1; i < LEVELS.length; i++) {
-    const a = LEVELS[i - 1];
-    const b = LEVELS[i];
-    const aMaxV = Math.max(...a.enemies.map((e) => Math.abs(e.vx)));
-    const bMaxV = Math.max(...b.enemies.map((e) => Math.abs(e.vx)));
-    assert.ok(bMaxV >= aMaxV);
-    const aMaxS = Math.max(...a.spikes.map((s) => Math.abs(s.vy)));
-    const bMaxS = Math.max(...b.spikes.map((s) => Math.abs(s.vy)));
-    assert.ok(bMaxS >= aMaxS);
+test('所有关卡敌怪与尖刺速度一致', () => {
+  for (const def of LEVELS) {
+    for (const e of def.enemies) assert.equal(Math.abs(e.vx), 60);
+    for (const s of def.spikes) assert.equal(Math.abs(s.vy), 80);
   }
 });

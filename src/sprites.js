@@ -19,8 +19,8 @@ export function drawSky(ctx, w, h, t) {
     ctx.arc(cx + 34 * s, cy, 15 * s, 0, Math.PI * 2);
     ctx.fill();
   };
-  cloud(((t * 8) % (w + 120)) - 60, h * 0.14, 1, 0.7);
-  cloud((((t * 5) + 220) % (w + 120)) - 60, h * 0.3, 0.7, 0.5);
+  cloud(60, h * 0.14, 1, 0.7);
+  cloud(280, h * 0.3, 0.7, 0.5);
 }
 
 export function drawSandDune(ctx, w, h, base, amp, color, t) {
@@ -29,7 +29,7 @@ export function drawSandDune(ctx, w, h, base, amp, color, t) {
   ctx.moveTo(0, h);
   ctx.lineTo(0, base);
   for (let x = 0; x <= w; x += 16) {
-    ctx.lineTo(x, base + Math.sin(x * 0.02 + t * 0.3) * amp);
+    ctx.lineTo(x, base + Math.sin(x * 0.02) * amp);
   }
   ctx.lineTo(w, h);
   ctx.closePath();
