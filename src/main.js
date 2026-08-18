@@ -9,23 +9,22 @@ const LEVEL = parseLevel({
   grid: [
     '....................',
     '....................',
-    '...o............o...',
     '....................',
-    '......HH............',
     '....................',
-    '....CCC.....o.......',
     '....................',
-    '...I............B...',
     '....................',
-    'P.......CCC.......E.',
-    '####################',
-    '####################',
+    '....................',
+    '....................',
+    '....................',
+    '....................',
+    'P.o..H....o....I.B.E',
+    '#####CCC############',
   ],
   enemies: [
-    { x: 5 * TILE, y: 9 * TILE, w: TILE, h: TILE, minX: 4 * TILE, maxX: 8 * TILE, vx: 60, startX: 5 * TILE },
+    { x: 2 * TILE, y: 11 * TILE - TILE, w: TILE, h: TILE, minX: 2 * TILE, maxX: 4 * TILE, vx: 60, startX: 2 * TILE },
   ],
   spikes: [
-    { x: 10 * TILE, y: 7 * TILE, w: TILE, h: TILE, minY: 6 * TILE, maxY: 10 * TILE, vy: 80, startY: 7 * TILE },
+    { x: 13 * TILE, y: 10 * TILE, w: TILE, h: TILE, minY: 9 * TILE, maxY: 11 * TILE, vy: 80, startY: 10 * TILE },
   ],
 });
 
