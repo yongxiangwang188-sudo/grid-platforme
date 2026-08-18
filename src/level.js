@@ -12,6 +12,14 @@ export const CELL = {
   EXIT: 8,
   BOUNCE: 9,
   TRAMPOLINE: 10,
+  SHOE: 11,
+  FAN: 12,
+  BOOST: 13,
+  ICE: 14,
+  FLICKER: 15,
+  SHIELD: 16,
+  MAGNET: 17,
+  DASH: 18,
 };
 
 const CHAR_MAP = {
@@ -26,6 +34,14 @@ const CHAR_MAP = {
   'E': CELL.EXIT,
   'J': CELL.BOUNCE,
   'T': CELL.TRAMPOLINE,
+  'S': CELL.SHOE,
+  'F': CELL.FAN,
+  '>': CELL.BOOST,
+  '~': CELL.ICE,
+  '!': CELL.FLICKER,
+  'K': CELL.SHIELD,
+  'M': CELL.MAGNET,
+  'Z': CELL.DASH,
 };
 
 export function charFor(cell) {
@@ -68,9 +84,15 @@ export function parseLevel(def) {
     ax: p.ax, ay: p.ay, bx: p.bx, by: p.by,
     w: p.w ?? TILE, h: p.h ?? TILE,
   }));
+  const pendulums = (def.pendulums ?? []).map((p) => ({
+    cx: p.cx, cy: p.cy, r: p.r,
+    w: p.w ?? TILE, h: p.h ?? TILE,
+    angle: p.startAngle ?? 0, speed: p.speed ?? 1.5,
+    startAngle: p.startAngle ?? 0,
+  }));
   return {
     grid,
     initialGrid: grid.map((row) => row.slice()),
-    width, height, spawn, exit, enemies, spikes, platforms, portals,
+    width, height, spawn, exit, enemies, spikes, platforms, portals, pendulums,
   };
 }

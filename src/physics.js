@@ -5,7 +5,7 @@ import {
 import { CELL } from './level.js';
 
 export function isSolid(cell) {
-  return cell === CELL.SOLID || cell === CELL.CRUMBLE;
+  return cell === CELL.SOLID || cell === CELL.CRUMBLE || cell === CELL.ICE || cell === CELL.FLICKER;
 }
 
 export function createPlayer(x, y) {
@@ -15,6 +15,9 @@ export function createPlayer(x, y) {
     onGround: false,
     crouching: false,
     lastSafe: null,
+    airJumps: 0,
+    jumpMul: 1,
+    onIce: false,
   };
 }
 
@@ -46,7 +49,14 @@ export function stepPlayer(p, input, dt, level) {
   p.h = targetH;
 
   const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  p.vx = dir * MOVE_SPEED;
+  if (dir !== 0) {
+    p.vx = dir * MOVE_SPEED;
+  } else if (p.onIce && p.onGround) {
+    p.vx *= 0.95;
+    if (Math.abs(p.vx) < 1) p.vx = 0;
+  } else {
+    p.vx = 0;
+  }
   p.x += p.vx * dt;
 
   if (p.x < 0) p.x = 0;
@@ -60,9 +70,15 @@ export function stepPlayer(p, input, dt, level) {
     p.vx = 0;
   }
 
-  if (input.jump && p.onGround) {
-    p.vy = -JUMP_SPEED;
-    p.onGround = false;
+  if (input.jump) {
+    if (p.onGround) {
+      p.vy = -JUMP_SPEED * p.jumpMul;
+      p.onGround = false;
+      p.airJumps = 0;
+    } else if (p.airJumps < 1) {
+      p.vy = -JUMP_SPEED * 0.9 * p.jumpMul;
+      p.airJumps = 1;
+    }
   }
 
   p.vy += GRAVITY * dt;
@@ -82,7 +98,15 @@ export function stepPlayer(p, input, dt, level) {
     }
   }
 
-  if (p.onGround) p.lastSafe = { x: p.x, y: p.y };
+  p.onIce = false;
+  if (p.onGround) {
+    p.lastSafe = { x: p.x, y: p.y };
+    p.airJumps = 0;
+    for (const { c, r } of tilesInRect(p.x, p.y + p.h - 0.001, p.w, 0.001)) {
+      if (r < 0 || r >= level.height || c < 0 || c >= level.width) continue;
+      if (level.grid[r][c] === CELL.ICE) p.onIce = true;
+    }
+  }
 
   if (p.y > level.height * TILE) {
     events.push({ type: 'fall' });

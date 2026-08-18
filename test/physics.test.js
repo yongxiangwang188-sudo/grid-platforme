@@ -114,3 +114,52 @@ test('落地后更新 lastSafe', () => {
   assert.ok(p.lastSafe);
   assert.equal(p.lastSafe.x, p.x);
 });
+
+test('空中可二段跳一次', () => {
+  const lv = parseLevel({ grid: ['............', '............', '############'], enemies: [], spikes: [] });
+  const p = createPlayer(0, TILE * 2 - 32);
+  p.onGround = false;
+  p.vy = 0;
+  stepPlayer(p, { left: false, right: false, down: false, jump: true }, 1 / 60, lv);
+  assert.ok(p.vy < 0);
+  assert.equal(p.airJumps, 1);
+});
+
+test('二段跳仅一次，第二次不再跳', () => {
+  const lv = parseLevel({ grid: ['............', '............', '############'], enemies: [], spikes: [] });
+  const p = createPlayer(0, 0);
+  p.onGround = false;
+  p.vy = 0;
+  p.airJumps = 1;
+  stepPlayer(p, { left: false, right: false, down: false, jump: true }, 1 / 60, lv);
+  assert.ok(p.vy >= 0);
+});
+
+test('落地重置二段跳', () => {
+  const lv = parseLevel({ grid: ['............', '............', '############'], enemies: [], spikes: [] });
+  const p = createPlayer(0, TILE * 2 - 32 - 1);
+  p.airJumps = 1;
+  stepPlayer(p, { left: false, right: false, down: false, jump: false }, 0.1, lv);
+  assert.equal(p.onGround, true);
+  assert.equal(p.airJumps, 0);
+});
+
+test('弹簧鞋提高跳跃力', () => {
+  const lv = parseLevel({ grid: ['............', '............', '############'], enemies: [], spikes: [] });
+  const p = createPlayer(0, TILE * 2 - 32);
+  p.onGround = true;
+  p.jumpMul = 1.5;
+  stepPlayer(p, { left: false, right: false, down: false, jump: true }, 1 / 60, lv);
+  assert.ok(p.vy < -JUMP_SPEED);
+});
+
+test('冰面上松键后保持惯性滑动', () => {
+  const lv = parseLevel({ grid: ['............', '............', '~~~~~~~~~~~~'], enemies: [], spikes: [] });
+  const p = createPlayer(0, TILE * 2 - 32);
+  p.onGround = true;
+  p.onIce = true;
+  p.vx = 200;
+  stepPlayer(p, { left: false, right: false, down: false, jump: false }, 1 / 60, lv);
+  assert.ok(p.vx > 0);
+  assert.ok(p.vx < 200);
+});

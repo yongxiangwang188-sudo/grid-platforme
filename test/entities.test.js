@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stepEnemy, stepSpike, stepPlatform, resetPlatform } from '../src/entities.js';
+import { stepEnemy, stepSpike, stepPlatform, resetPlatform, stepPendulum, resetPendulum } from '../src/entities.js';
 import { ENEMY_SPEED, SPIKE_SPEED } from '../src/constants.js';
 
 test('怪物左右巡逻并在边界折返', () => {
@@ -48,4 +48,17 @@ test('resetPlatform 恢复起点', () => {
   resetPlatform(p);
   assert.equal(p.x, 0);
   assert.equal(p.t, 0);
+});
+
+test('摆锤绕中心旋转', () => {
+  const p = { cx: 0, cy: 0, r: 100, w: 32, h: 32, angle: 0, speed: 1, startAngle: 0, x: 0, y: 0 };
+  stepPendulum(p, 0.1);
+  assert.ok(p.x > 0);
+});
+
+test('resetPendulum 恢复初始角度', () => {
+  const p = { cx: 0, cy: 0, r: 100, w: 32, h: 32, angle: 0, speed: 1, startAngle: 0, x: 0, y: 0 };
+  stepPendulum(p, 1);
+  resetPendulum(p);
+  assert.equal(p.angle, 0);
 });

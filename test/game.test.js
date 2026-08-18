@@ -5,6 +5,7 @@ import { parseLevel, CELL } from '../src/level.js';
 import {
   TILE, INITIAL_LIVES, TIME_LIMIT, COIN_SCORE,
   INVINCIBLE_DURATION, BIG_DURATION, CRUMBLE_DELAY, PLAYER_H,
+  MAGNET_DURATION,
 } from '../src/constants.js';
 
 function makeLevel(extra = {}) {
@@ -299,4 +300,70 @@ test('移动平台带着玩家移动', () => {
   const before = g.player.x;
   stepGame(g, idle, 1 / 60);
   assert.ok(g.player.x > before);
+});
+
+test('拾取护盾后抵消一次伤害', () => {
+  const g = createGame(makeLevel());
+  g.shield = true;
+  const lives = g.lives;
+  damage(g);
+  assert.equal(g.lives, lives);
+  assert.equal(g.shield, false);
+});
+
+test('拾取弹簧鞋设置计时', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][2] = CELL.SHOE;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.shoe > 0);
+});
+
+test('拾取磁铁设置计时', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][2] = CELL.MAGNET;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.magnet > 0);
+});
+
+test('磁铁吸附范围外金币', () => {
+  const g = createGame(makeLevel());
+  g.magnet = MAGNET_DURATION;
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][5] = CELL.COIN;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.coins, 1);
+});
+
+test('拾取冲刺设置计时', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][2] = CELL.DASH;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.dash > 0);
+});
+
+test('风扇给玩家向上速度', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.FAN;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.vy = 0;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.vy < 0);
+});
+
+test('加速带给玩家水平冲刺速度', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.BOOST;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.vx = 0;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.vx > 0);
 });

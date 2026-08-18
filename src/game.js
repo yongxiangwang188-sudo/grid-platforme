@@ -2,10 +2,12 @@ import {
   TILE, INITIAL_LIVES, TIME_LIMIT, COIN_SCORE,
   INVINCIBLE_DURATION, BIG_DURATION, CRUMBLE_DELAY, STOMP_BOUNCE,
   BOUNCE_VELOCITY, TRAMPOLINE_VELOCITY, PORTAL_COOLDOWN,
+  SHOE_DURATION, SHOE_JUMP_MUL, FAN_FORCE, BOOST_SPEED,
+  FLICKER_PERIOD, MAGNET_DURATION, MAGNET_RADIUS, DASH_SPEED, DASH_DURATION,
 } from './constants.js';
 import { CELL } from './level.js';
 import { createPlayer, stepPlayer, rectsOverlap } from './physics.js';
-import { stepEnemy, stepSpike, stepPlatform, resetPlatform } from './entities.js';
+import { stepEnemy, stepSpike, stepPlatform, resetPlatform, stepPendulum, resetPendulum } from './entities.js';
 
 export function createGame(level, opts = {}) {
   const timeLimit = opts.timeLimit ?? level.timeLimit ?? TIME_LIMIT;
@@ -20,13 +22,22 @@ export function createGame(level, opts = {}) {
     status: 'playing',
     invincible: 0,
     big: 0,
+    shoe: 0,
+    magnet: 0,
+    dash: 0,
+    shield: false,
+    flickerClock: 0,
     portalCooldown: 0,
     crumbleTimers: new Map(),
   };
 }
 
 export function damage(game) {
-  if (game.invincible > 0) return false;
+  if (game.invincible > 0 || game.dash > 0) return false;
+  if (game.shield) {
+    game.shield = false;
+    return false;
+  }
   game.lives -= 1;
   if (game.lives <= 0) {
     game.status = 'gameover';
@@ -102,6 +113,37 @@ function handleBouncePads(game, events) {
   }
 }
 
+function updateFlicker(game, dt) {
+  game.flickerClock += dt;
+  const on = Math.floor(game.flickerClock / FLICKER_PERIOD) % 2 === 0;
+  for (let r = 0; r < game.level.height; r++) {
+    for (let c = 0; c < game.level.width; c++) {
+      if (game.level.initialGrid[r][c] === CELL.FLICKER) {
+        game.level.grid[r][c] = on ? CELL.FLICKER : CELL.EMPTY;
+      }
+    }
+  }
+}
+
+function handleFans(game, events) {
+  const { player, level } = game;
+  for (const { c, r } of tilesUnder(player)) {
+    if (r < 0 || r >= level.height || c < 0 || c >= level.width) continue;
+    if (level.grid[r][c] !== CELL.FAN) continue;
+    if (player.vy > -FAN_FORCE) player.vy = -FAN_FORCE;
+    events.push({ type: 'fan', x: c * TILE + TILE / 2, y: r * TILE });
+  }
+}
+
+function handleBoosts(game, events) {
+  const { player, level } = game;
+  for (const { c, r } of tilesUnder(player)) {
+    if (r < 0 || r >= level.height || c < 0 || c >= level.width) continue;
+    if (level.grid[r][c] !== CELL.BOOST) continue;
+    player.vx = BOOST_SPEED;
+  }
+}
+
 function handlePortals(game, dt, events) {
   const { player, level } = game;
   if (game.portalCooldown > 0) {
@@ -139,10 +181,11 @@ function reviveInPlace(game) {
 
 function collect(game, events) {
   const { player, level } = game;
-  const r1 = Math.floor(player.y / TILE);
-  const r2 = Math.floor((player.y + player.h - 0.001) / TILE);
-  const c1 = Math.floor(player.x / TILE);
-  const c2 = Math.floor((player.x + player.w - 0.001) / TILE);
+  const radius = game.magnet > 0 ? MAGNET_RADIUS : 0;
+  const c1 = Math.floor((player.x - radius * TILE) / TILE);
+  const c2 = Math.floor((player.x + player.w + radius * TILE - 0.001) / TILE);
+  const r1 = Math.floor((player.y - radius * TILE) / TILE);
+  const r2 = Math.floor((player.y + player.h + radius * TILE - 0.001) / TILE);
   for (let r = r1; r <= r2; r++) {
     for (let c = c1; c <= c2; c++) {
       if (r < 0 || c < 0 || r >= level.height || c >= level.width) continue;
@@ -164,6 +207,22 @@ function collect(game, events) {
         level.grid[r][c] = CELL.EMPTY;
         game.big = BIG_DURATION;
         events.push({ type: 'big', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
+      } else if (cell === CELL.SHOE) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.shoe = SHOE_DURATION;
+        events.push({ type: 'shoe', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
+      } else if (cell === CELL.SHIELD) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.shield = true;
+        events.push({ type: 'shield', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
+      } else if (cell === CELL.MAGNET) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.magnet = MAGNET_DURATION;
+        events.push({ type: 'magnet', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
+      } else if (cell === CELL.DASH) {
+        level.grid[r][c] = CELL.EMPTY;
+        game.dash = DASH_DURATION;
+        events.push({ type: 'dash', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
       }
     }
   }
@@ -174,11 +233,17 @@ function resetLevel(game) {
   game.timeLeft = game.timeLimit;
   game.invincible = 0;
   game.big = 0;
+  game.shoe = 0;
+  game.magnet = 0;
+  game.dash = 0;
+  game.shield = false;
+  game.flickerClock = 0;
   game.crumbleTimers.clear();
   game.level.grid = game.level.initialGrid.map((row) => row.slice());
   for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; }
   for (const s of game.level.spikes) { s.y = s.startY; s.vy = s.startVy; }
   for (const p of game.level.platforms) resetPlatform(p);
+  for (const p of game.level.pendulums) resetPendulum(p);
   game.portalCooldown = 0;
 }
 
@@ -189,6 +254,11 @@ export function stepGame(game, input, dt) {
 
   if (game.invincible > 0) game.invincible -= dt;
   if (game.big > 0) game.big -= dt;
+  if (game.shoe > 0) game.shoe -= dt;
+  if (game.magnet > 0) game.magnet -= dt;
+  if (game.dash > 0) game.dash -= dt;
+  if (game.portalCooldown > 0) game.portalCooldown -= dt;
+  player.jumpMul = game.shoe > 0 ? SHOE_JUMP_MUL : 1;
 
   game.timeLeft -= dt;
   if (game.timeLeft <= 0) {
@@ -199,13 +269,27 @@ export function stepGame(game, input, dt) {
   }
 
   updateCrumble(game, dt);
+  updateFlicker(game, dt);
 
   for (const p of level.platforms) stepPlatform(p, dt);
+  for (const p of level.pendulums) stepPendulum(p, dt);
+
+  if (game.dash > 0) {
+    const dir = player.vx >= 0 ? 1 : -1;
+    player.vx = dir * DASH_SPEED;
+  }
 
   events.push(...stepPlayer(player, input, dt, level));
 
+  if (game.dash > 0) {
+    const dir = player.vx >= 0 ? 1 : -1;
+    player.vx = dir * DASH_SPEED;
+  }
+
   applyPlatformCarry(game);
   handleBouncePads(game, events);
+  handleFans(game, events);
+  handleBoosts(game, events);
 
   for (const { c, r } of tilesUnder(player)) {
     if (r >= 0 && r < level.height && c >= 0 && c < level.width) {
@@ -229,7 +313,7 @@ export function stepGame(game, input, dt) {
   for (const e of level.enemies) {
     if (e.dead) continue;
     if (!rectsOverlap(player, e)) continue;
-    if (game.big > 0) {
+    if (game.big > 0 || game.dash > 0) {
       e.dead = true;
       game.score += COIN_SCORE;
       events.push({ type: 'kill', x: e.x + e.w / 2, y: e.y + e.h / 2 });
@@ -253,7 +337,14 @@ export function stepGame(game, input, dt) {
       w: s.w * 0.5,
       h: s.h * 0.6,
     };
-    if (rectsOverlap(player, hb) && game.invincible <= 0) {
+    if (rectsOverlap(player, hb) && game.invincible <= 0 && game.dash <= 0) {
+      damage(game);
+      events.push({ type: 'damage' });
+    }
+  }
+
+  for (const p of level.pendulums) {
+    if (rectsOverlap(player, p) && game.invincible <= 0 && game.dash <= 0) {
       damage(game);
       events.push({ type: 'damage' });
     }

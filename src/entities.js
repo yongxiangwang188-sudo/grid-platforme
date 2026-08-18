@@ -31,3 +31,15 @@ export function resetPlatform(p) {
   p.dx = 0;
   p.dy = 0;
 }
+
+export function stepPendulum(p, dt) {
+  p.angle += p.speed * dt;
+  p.x = p.cx + Math.cos(p.angle) * p.r - p.w / 2;
+  p.y = p.cy + Math.sin(p.angle) * p.r - p.h / 2;
+}
+
+export function resetPendulum(p) {
+  p.angle = p.startAngle;
+  p.x = p.cx + Math.cos(p.angle) * p.r - p.w / 2;
+  p.y = p.cy + Math.sin(p.angle) * p.r - p.h / 2;
+}
