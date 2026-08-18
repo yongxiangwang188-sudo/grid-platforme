@@ -1,5 +1,7 @@
 import { TILE } from './constants.js';
 
+export { TOTAL_LEVELS } from './constants.js';
+
 const G = 10 * TILE;
 
 export const LEVELS = [
