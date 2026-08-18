@@ -18,7 +18,6 @@ export function createPlayer(x, y) {
     airJumps: 0,
     jumpMul: 1,
     onIce: false,
-    jumpCooldown: 0,
   };
 }
 
@@ -71,14 +70,11 @@ export function stepPlayer(p, input, dt, level) {
     p.vx = 0;
   }
 
-  if (p.jumpCooldown > 0) p.jumpCooldown -= dt;
-
   if (input.jumpPressed && p.onGround) {
     p.vy = -JUMP_SPEED * p.jumpMul;
     p.onGround = false;
     p.airJumps = 0;
-    p.jumpCooldown = 0.15;
-  } else if (input.jump && !p.onGround && p.airJumps < 1 && p.jumpCooldown <= 0) {
+  } else if (input.jumpPressed && !p.onGround && p.airJumps < 1) {
     p.vy = -JUMP_SPEED * 0.9 * p.jumpMul;
     p.airJumps = 1;
   }

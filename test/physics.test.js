@@ -120,7 +120,7 @@ test('空中可二段跳一次', () => {
   const p = createPlayer(0, TILE * 2 - 32);
   p.onGround = false;
   p.vy = 0;
-  stepPlayer(p, { left: false, right: false, down: false, jump: true }, 1 / 60, lv);
+  stepPlayer(p, { left: false, right: false, down: false, jump: false, jumpPressed: true }, 1 / 60, lv);
   assert.ok(p.vy < 0);
   assert.equal(p.airJumps, 1);
 });
@@ -131,7 +131,7 @@ test('二段跳仅一次，第二次不再跳', () => {
   p.onGround = false;
   p.vy = 0;
   p.airJumps = 1;
-  stepPlayer(p, { left: false, right: false, down: false, jump: true }, 1 / 60, lv);
+  stepPlayer(p, { left: false, right: false, down: false, jump: false, jumpPressed: true }, 1 / 60, lv);
   assert.ok(p.vy >= 0);
 });
 
