@@ -1,0 +1,318 @@
+export function drawSky(ctx, w, h, t) {
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#f7d9a0');
+  sky.addColorStop(0.5, '#eabf7a');
+  sky.addColorStop(1, '#d9a055');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = 'rgba(255,244,214,0.85)';
+  ctx.beginPath();
+  ctx.arc(w * 0.8, h * 0.22, 34, 0, Math.PI * 2);
+  ctx.fill();
+
+  const cloud = (cx, cy, s, a) => {
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 18 * s, cy - 6 * s, 13 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 34 * s, cy, 15 * s, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  cloud(((t * 8) % (w + 120)) - 60, h * 0.14, 1, 0.7);
+  cloud((((t * 5) + 220) % (w + 120)) - 60, h * 0.3, 0.7, 0.5);
+}
+
+export function drawSandDune(ctx, w, h, base, amp, color, t) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, base);
+  for (let x = 0; x <= w; x += 16) {
+    ctx.lineTo(x, base + Math.sin(x * 0.02 + t * 0.3) * amp);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export function drawBlock(ctx, x, y, size, crumble, t) {
+  const top = crumble ? '#a87d43' : '#c89a5c';
+  const side = crumble ? '#8a5f32' : '#a3763f';
+  const g = ctx.createLinearGradient(0, y, 0, y + size);
+  g.addColorStop(0, top);
+  g.addColorStop(1, side);
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = crumble ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.28)';
+  ctx.fillRect(x, y, size, 3);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.fillRect(x, y + size - 3, size, 3);
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+  ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+  if (crumble) {
+    ctx.strokeStyle = 'rgba(60,40,20,0.5)';
+    ctx.beginPath();
+    ctx.moveTo(x + 6, y + 6);
+    ctx.lineTo(x + 14, y + 12);
+    ctx.lineTo(x + 10, y + 20);
+    ctx.lineTo(x + 18, y + 26);
+    ctx.stroke();
+  }
+}
+
+export function drawCoin(ctx, x, y, size, t) {
+  const cx = x + size / 2, cy = y + size / 2;
+  const r = size * 0.32;
+  const wobble = Math.sin(t * 4) * r * 0.4;
+  ctx.save();
+  ctx.translate(cx + wobble, cy);
+  ctx.scale(0.5 + Math.abs(Math.cos(t * 4)) * 0.5, 1);
+  const g = ctx.createRadialGradient(0, -r * 0.4, r * 0.2, 0, 0, r);
+  g.addColorStop(0, '#fff3b0');
+  g.addColorStop(0.6, '#ffd24a');
+  g.addColorStop(1, '#d99a1b');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#b57a10';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#b57a10';
+  ctx.font = `${r * 0.9}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('$', 0, 1);
+  ctx.restore();
+}
+
+export function drawHeart(ctx, x, y, size, t) {
+  const cx = x + size / 2, cy = y + size / 2;
+  const s = size * 0.28;
+  const beat = 1 + Math.sin(t * 6) * 0.08;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(beat, beat);
+  const g = ctx.createRadialGradient(0, -s * 0.3, s * 0.1, 0, 0, s * 1.4);
+  g.addColorStop(0, '#ff8a9e');
+  g.addColorStop(1, '#d32f45');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, s);
+  ctx.bezierCurveTo(-s * 1.4, -s * 0.2, -s * 0.7, -s * 1.4, 0, -s * 0.5);
+  ctx.bezierCurveTo(s * 0.7, -s * 1.4, s * 1.4, -s * 0.2, 0, s);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.arc(-s * 0.4, -s * 0.45, s * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawPowerup(ctx, x, y, size, kind, t) {
+  const cx = x + size / 2, cy = y + size / 2;
+  const glow = 0.5 + Math.sin(t * 5) * 0.2;
+  const r = size * 0.3;
+  const colors = {
+    invincible: ['#b3a4ff', '#5b4bc4'],
+    big: ['#8cf0b0', '#1f8f4d'],
+  };
+  const [c1, c2] = colors[kind];
+  ctx.save();
+  ctx.shadowColor = c1;
+  ctx.shadowBlur = 10 * glow;
+  const g = ctx.createRadialGradient(cx, cy - r * 0.3, r * 0.1, cx, cy, r);
+  g.addColorStop(0, c1);
+  g.addColorStop(1, c2);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#fff';
+  ctx.font = `bold ${r}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(kind === 'invincible' ? '★' : '▲', cx, cy + 1);
+  ctx.restore();
+}
+
+export function drawSpike(ctx, x, y, w, h) {
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#9aa3ad');
+  g.addColorStop(1, '#4a525b');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x + 2, y + h);
+  ctx.lineTo(x + w / 2, y);
+  ctx.lineTo(x + w - 2, y + h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  ctx.beginPath();
+  ctx.moveTo(x + w / 2, y);
+  ctx.lineTo(x + w / 2 + 3, y + h * 0.4);
+  ctx.lineTo(x + w / 2 - 3, y + h * 0.4);
+  ctx.closePath();
+  ctx.fill();
+}
+
+export function drawEnemy(ctx, x, y, w, h, t) {
+  const cx = x + w / 2, cy = y + h / 2;
+  const squish = 1 + Math.sin(t * 8) * 0.06;
+  ctx.save();
+  ctx.translate(cx, cy + h * 0.1);
+  ctx.scale(1 / squish, squish);
+  const body = ctx.createRadialGradient(0, -h * 0.2, h * 0.1, 0, 0, h * 0.7);
+  body.addColorStop(0, '#ff8a7a');
+  body.addColorStop(1, '#b02618');
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.arc(0, 0, h * 0.42, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-h * 0.16, -h * 0.06, h * 0.11, 0, Math.PI * 2);
+  ctx.arc(h * 0.16, -h * 0.06, h * 0.11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#222';
+  ctx.beginPath();
+  ctx.arc(-h * 0.16, -h * 0.06, h * 0.05, 0, Math.PI * 2);
+  ctx.arc(h * 0.16, -h * 0.06, h * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#7a1408';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, h * 0.12, h * 0.16, 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#5a1a10';
+  ctx.beginPath();
+  ctx.ellipse(-h * 0.2, h * 0.42, h * 0.1, h * 0.12, 0, 0, Math.PI * 2);
+  ctx.ellipse(h * 0.2, h * 0.42, h * 0.1, h * 0.12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawPlayer(ctx, x, y, w, h, t, opts = {}) {
+  const { big = false, invincible = false, moving = false, vy = 0, onGround = false } = opts;
+  const cx = x + w / 2;
+  const top = y;
+  const bottom = y + h;
+  const walk = moving ? Math.sin(t * 14) : 0;
+
+  if (invincible) {
+    ctx.save();
+    ctx.shadowColor = '#b3a4ff';
+    ctx.shadowBlur = 14 + Math.sin(t * 8) * 6;
+  }
+
+  ctx.fillStyle = '#3d2b1f';
+  ctx.beginPath();
+  ctx.ellipse(cx, bottom - 1, w * 0.55, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#4a90d9';
+  ctx.beginPath();
+  ctx.ellipse(cx - w * 0.18, bottom - 2, w * 0.22, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + w * 0.18, bottom - 2, w * 0.22, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#e8b04b';
+  roundRect(ctx, cx - w * 0.32, top + h * 0.28, w * 0.64, h * 0.55, 5);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+  ctx.stroke();
+
+  ctx.fillStyle = '#f2d8a0';
+  ctx.beginPath();
+  ctx.arc(cx, top + h * 0.3, w * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#5b3a1e';
+  ctx.beginPath();
+  ctx.arc(cx - w * 0.1, top + h * 0.28, w * 0.06, 0, Math.PI * 2);
+  ctx.arc(cx + w * 0.1, top + h * 0.28, w * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#d17a3a';
+  ctx.beginPath();
+  ctx.arc(cx - w * 0.02, top + h * 0.18, w * 0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#c0392b';
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.42, top + h * 0.22);
+  ctx.lineTo(cx + w * 0.42, top + h * 0.22);
+  ctx.lineTo(cx, top - h * 0.02);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#e74c3c';
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.34, top + h * 0.22);
+  ctx.lineTo(cx + w * 0.34, top + h * 0.22);
+  ctx.lineTo(cx, top + h * 0.02);
+  ctx.closePath();
+  ctx.fill();
+
+  const armSwing = walk * 0.5;
+  ctx.strokeStyle = '#e8b04b';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(cx - w * 0.28, top + h * 0.4);
+  ctx.lineTo(cx - w * 0.42, top + h * 0.55 + armSwing * 6);
+  ctx.moveTo(cx + w * 0.28, top + h * 0.4);
+  ctx.lineTo(cx + w * 0.42, top + h * 0.55 - armSwing * 6);
+  ctx.stroke();
+
+  if (invincible) ctx.restore();
+}
+
+export function drawGate(ctx, x, y, size, t) {
+  const cx = x + size / 2;
+  const topY = y;
+  const glow = 0.5 + Math.sin(t * 4) * 0.3;
+
+  ctx.fillStyle = '#7a5c34';
+  ctx.fillRect(x + 2, topY + size * 0.3, size * 0.14, size * 0.7);
+  ctx.fillRect(x + size - 2 - size * 0.14, topY + size * 0.3, size * 0.14, size * 0.7);
+
+  ctx.fillStyle = '#9a7a48';
+  ctx.fillRect(x + size * 0.14, topY + size * 0.22, size * 0.72, size * 0.16);
+
+  ctx.save();
+  ctx.shadowColor = '#ffd24a';
+  ctx.shadowBlur = 14 * glow;
+  const g = ctx.createLinearGradient(0, topY + size * 0.38, 0, topY + size);
+  g.addColorStop(0, '#fff3b0');
+  g.addColorStop(1, '#ffb52e');
+  ctx.fillStyle = g;
+  ctx.fillRect(x + size * 0.14, topY + size * 0.38, size * 0.72, size * 0.62);
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + size * 0.2, topY + size * 0.44, size * 0.6, size * 0.5);
+
+  const p = (t * 40) % size;
+  for (let i = 0; i < 3; i++) {
+    const py = topY + size * 0.4 + ((p + i * size * 0.3) % size);
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.arc(cx, py, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
