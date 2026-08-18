@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createPlayer, stepPlayer, isSolid } from '../src/physics.js';
+import { createPlayer, stepPlayer, isSolid, rectsOverlap } from '../src/physics.js';
 import { parseLevel, CELL } from '../src/level.js';
 import { TILE, GRAVITY, MOVE_SPEED, JUMP_SPEED, PLAYER_W, PLAYER_H, PLAYER_H_CROUCH } from '../src/constants.js';
 
@@ -76,4 +76,41 @@ test('isSolid 对实心和崩塌地板为真', () => {
   assert.equal(isSolid(CELL.SOLID), true);
   assert.equal(isSolid(CELL.CRUMBLE), true);
   assert.equal(isSolid(CELL.EMPTY), false);
+});
+
+test('rectsOverlap 相交为真', () => {
+  assert.equal(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 5, y: 5, w: 10, h: 10 }), true);
+});
+
+test('rectsOverlap 相离为假', () => {
+  assert.equal(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 20, y: 20, w: 10, h: 10 }), false);
+});
+
+test('rectsOverlap 仅贴边不相交', () => {
+  assert.equal(rectsOverlap({ x: 0, y: 0, w: 10, h: 10 }, { x: 10, y: 0, w: 10, h: 10 }), false);
+});
+
+test('水平撞右墙被推出', () => {
+  const lv = parseLevel({ grid: ['.#', '.#'], enemies: [], spikes: [] });
+  const p = createPlayer(0, 0);
+  stepPlayer(p, { left: false, right: true, down: false, jump: false }, 1, lv);
+  assert.equal(p.vx, 0);
+  assert.equal(p.x, TILE - 24);
+});
+
+test('头顶撞天花板被挡下', () => {
+  const lv = parseLevel({ grid: ['###', '...', '###'], enemies: [], spikes: [] });
+  const p = createPlayer(0, TILE * 2 - 32);
+  p.vy = -500;
+  stepPlayer(p, { left: false, right: false, down: false, jump: false }, 1 / 60, lv);
+  assert.equal(p.vy, 0);
+  assert.equal(p.y, TILE);
+});
+
+test('落地后更新 lastSafe', () => {
+  const lv = parseLevel({ grid: ['............', '............', '############'], enemies: [], spikes: [] });
+  const p = createPlayer(0, TILE * 2 - 32 - 5);
+  stepPlayer(p, { left: false, right: false, down: false, jump: false }, 0.1, lv);
+  assert.ok(p.lastSafe);
+  assert.equal(p.lastSafe.x, p.x);
 });
