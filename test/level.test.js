@@ -84,3 +84,31 @@ test('空关卡抛错', () => {
 test('行长度不一致抛错', () => {
   assert.throws(() => parseLevel({ grid: ['###', '#', '#####'], enemies: [], spikes: [] }), /equal length/);
 });
+
+test('解析弹跳板与蹦床字符', () => {
+  const def = { grid: ['JT'], enemies: [], spikes: [] };
+  const lv = parseLevel(def);
+  assert.equal(lv.grid[0][0], CELL.BOUNCE);
+  assert.equal(lv.grid[0][1], CELL.TRAMPOLINE);
+});
+
+test('解析移动平台与传送门', () => {
+  const def = {
+    grid: ['...'],
+    enemies: [], spikes: [],
+    platforms: [{ ax: 0, ay: 0, bx: 100, by: 0, w: 32, h: 8, speed: 60 }],
+    portals: [{ ax: 10, ay: 10, bx: 200, by: 10 }],
+  };
+  const lv = parseLevel(def);
+  assert.equal(lv.platforms.length, 1);
+  assert.equal(lv.platforms[0].x, 0);
+  assert.equal(lv.platforms[0].t, 0);
+  assert.equal(lv.portals.length, 1);
+  assert.equal(lv.portals[0].bx, 200);
+});
+
+test('platforms 默认空数组', () => {
+  const lv = parseLevel({ grid: ['...'], enemies: [], spikes: [] });
+  assert.deepEqual(lv.platforms, []);
+  assert.deepEqual(lv.portals, []);
+});

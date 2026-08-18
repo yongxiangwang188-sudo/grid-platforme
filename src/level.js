@@ -10,6 +10,8 @@ export const CELL = {
   BIG: 6,
   SPAWN: 7,
   EXIT: 8,
+  BOUNCE: 9,
+  TRAMPOLINE: 10,
 };
 
 const CHAR_MAP = {
@@ -22,6 +24,8 @@ const CHAR_MAP = {
   'B': CELL.BIG,
   'P': CELL.SPAWN,
   'E': CELL.EXIT,
+  'J': CELL.BOUNCE,
+  'T': CELL.TRAMPOLINE,
 };
 
 export function charFor(cell) {
@@ -51,9 +55,22 @@ export function parseLevel(def) {
   }
   const enemies = (def.enemies ?? []).map((e) => ({ ...e, startX: e.startX ?? e.x, startVx: e.startVx ?? e.vx, dead: false }));
   const spikes = (def.spikes ?? []).map((s) => ({ ...s, startY: s.startY ?? s.y, startVy: s.startVy ?? s.vy }));
+  const platforms = (def.platforms ?? []).map((p) => ({
+    ax: p.ax ?? p.x, ay: p.ay ?? p.y,
+    bx: p.bx ?? p.x, by: p.by ?? p.y,
+    w: p.w ?? TILE, h: p.h ?? TILE,
+    speed: p.speed ?? 60,
+    x: p.ax ?? p.x, y: p.ay ?? p.y,
+    t: 0, dir: 1, dx: 0, dy: 0,
+    startAx: p.ax ?? p.x, startAy: p.ay ?? p.y,
+  }));
+  const portals = (def.portals ?? []).map((p) => ({
+    ax: p.ax, ay: p.ay, bx: p.bx, by: p.by,
+    w: p.w ?? TILE, h: p.h ?? TILE,
+  }));
   return {
     grid,
     initialGrid: grid.map((row) => row.slice()),
-    width, height, spawn, exit, enemies, spikes,
+    width, height, spawn, exit, enemies, spikes, platforms, portals,
   };
 }

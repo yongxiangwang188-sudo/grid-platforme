@@ -176,9 +176,19 @@ test('变大不免疫尖刺', () => {
   }));
   g.big = BIG_DURATION;
   g.player.x = 2 * TILE;
-  g.player.y = 2 * TILE - PLAYER_H;
+  g.player.y = 2 * TILE - PLAYER_H + 28;
   stepGame(g, idle, 1 / 60);
   assert.equal(g.lives, INITIAL_LIVES - 1);
+});
+
+test('尖刺碰撞盒缩小——边缘不受伤', () => {
+  const g = createGame(makeLevel({
+    spikes: [{ x: 2 * TILE, y: 2 * TILE, w: TILE, h: TILE, minY: 0, maxY: 100, vy: 0, startY: 2 * TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.lives, INITIAL_LIVES);
 });
 
 test('无敌免疫怪物接触', () => {
@@ -246,4 +256,47 @@ test('拾取金币事件带坐标', () => {
   assert.ok(coin);
   assert.equal(coin.x, 2 * TILE + TILE / 2);
   assert.equal(coin.y, 2 * TILE + TILE / 2);
+});
+
+test('踩弹跳板弹起', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.BOUNCE;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.onGround = true;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.vy < 0);
+});
+
+test('踩蹦床弹得更高', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.TRAMPOLINE;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.onGround = true;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.vy < 0);
+  assert.ok(g.player.vy <= -800);
+});
+
+test('传送门把玩家从 A 送到 B', () => {
+  const g = createGame(makeLevel({
+    portals: [{ ax: 2 * TILE, ay: 2 * TILE, bx: 6 * TILE, by: 2 * TILE, w: TILE, h: TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.player.x, 6 * TILE);
+});
+
+test('移动平台带着玩家移动', () => {
+  const g = createGame(makeLevel({
+    platforms: [{ ax: 0, ay: 2 * TILE, bx: 100, by: 2 * TILE, w: TILE, h: TILE, speed: 50 }],
+  }));
+  g.player.x = 0;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.player.vy = 0;
+  const before = g.player.x;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.x > before);
 });

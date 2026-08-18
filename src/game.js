@@ -1,10 +1,11 @@
 import {
   TILE, INITIAL_LIVES, TIME_LIMIT, COIN_SCORE,
   INVINCIBLE_DURATION, BIG_DURATION, CRUMBLE_DELAY, STOMP_BOUNCE,
+  BOUNCE_VELOCITY, TRAMPOLINE_VELOCITY, PORTAL_COOLDOWN,
 } from './constants.js';
 import { CELL } from './level.js';
 import { createPlayer, stepPlayer, rectsOverlap } from './physics.js';
-import { stepEnemy, stepSpike } from './entities.js';
+import { stepEnemy, stepSpike, stepPlatform, resetPlatform } from './entities.js';
 
 export function createGame(level, opts = {}) {
   const timeLimit = opts.timeLimit ?? level.timeLimit ?? TIME_LIMIT;
@@ -19,6 +20,7 @@ export function createGame(level, opts = {}) {
     status: 'playing',
     invincible: 0,
     big: 0,
+    portalCooldown: 0,
     crumbleTimers: new Map(),
   };
 }
@@ -67,6 +69,63 @@ function tilesUnder(player) {
   const out = [];
   for (let c = c1; c <= c2; c++) out.push({ c, r });
   return out;
+}
+
+function applyPlatformCarry(game) {
+  const { player, level } = game;
+  for (const p of level.platforms) {
+    const onTop = player.vy >= 0
+      && player.y + player.h >= p.y - 1
+      && player.y + player.h <= p.y + p.h * 0.6
+      && player.x + player.w > p.x
+      && player.x < p.x + p.w;
+    if (onTop) {
+      player.x += p.dx;
+      player.y += p.dy;
+      if (player.vy > 0) { player.vy = 0; player.onGround = true; }
+    }
+  }
+}
+
+function handleBouncePads(game, events) {
+  const { player, level } = game;
+  for (const { c, r } of tilesUnder(player)) {
+    if (r < 0 || r >= level.height || c < 0 || c >= level.width) continue;
+    const cell = level.grid[r][c];
+    if (cell !== CELL.BOUNCE && cell !== CELL.TRAMPOLINE) continue;
+    const padTop = r * TILE;
+    if (player.vy >= 0 && player.y + player.h >= padTop - 2 && player.y + player.h <= padTop + TILE * 0.7) {
+      player.vy = cell === CELL.TRAMPOLINE ? -TRAMPOLINE_VELOCITY : -BOUNCE_VELOCITY;
+      player.onGround = false;
+      events.push({ type: 'bounce', x: c * TILE + TILE / 2, y: padTop });
+    }
+  }
+}
+
+function handlePortals(game, dt, events) {
+  const { player, level } = game;
+  if (game.portalCooldown > 0) {
+    game.portalCooldown -= dt;
+    return;
+  }
+  for (const p of level.portals) {
+    const a = { x: p.ax, y: p.ay, w: p.w, h: p.h };
+    const b = { x: p.bx, y: p.by, w: p.w, h: p.h };
+    if (rectsOverlap(player, a)) {
+      player.x = p.bx;
+      player.y = p.by;
+      game.portalCooldown = PORTAL_COOLDOWN;
+      events.push({ type: 'portal', x: p.bx + p.w / 2, y: p.by + p.h / 2 });
+      return;
+    }
+    if (rectsOverlap(player, b)) {
+      player.x = p.ax;
+      player.y = p.ay;
+      game.portalCooldown = PORTAL_COOLDOWN;
+      events.push({ type: 'portal', x: p.ax + p.w / 2, y: p.ay + p.h / 2 });
+      return;
+    }
+  }
 }
 
 function reviveInPlace(game) {
@@ -119,6 +178,8 @@ function resetLevel(game) {
   game.level.grid = game.level.initialGrid.map((row) => row.slice());
   for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; }
   for (const s of game.level.spikes) { s.y = s.startY; s.vy = s.startVy; }
+  for (const p of game.level.platforms) resetPlatform(p);
+  game.portalCooldown = 0;
 }
 
 export function stepGame(game, input, dt) {
@@ -139,7 +200,12 @@ export function stepGame(game, input, dt) {
 
   updateCrumble(game, dt);
 
+  for (const p of level.platforms) stepPlatform(p, dt);
+
   events.push(...stepPlayer(player, input, dt, level));
+
+  applyPlatformCarry(game);
+  handleBouncePads(game, events);
 
   for (const { c, r } of tilesUnder(player)) {
     if (r >= 0 && r < level.height && c >= 0 && c < level.width) {
@@ -181,13 +247,21 @@ export function stepGame(game, input, dt) {
   }
 
   for (const s of level.spikes) {
-    if (rectsOverlap(player, s) && game.invincible <= 0) {
+    const hb = {
+      x: s.x + s.w * 0.25,
+      y: s.y + s.h * 0.4,
+      w: s.w * 0.5,
+      h: s.h * 0.6,
+    };
+    if (rectsOverlap(player, hb) && game.invincible <= 0) {
       damage(game);
       events.push({ type: 'damage' });
     }
   }
 
   collect(game, events);
+
+  handlePortals(game, dt, events);
 
   const exitRect = { x: level.exit.x, y: level.exit.y, w: TILE, h: TILE };
   if (rectsOverlap(player, exitRect)) {

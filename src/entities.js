@@ -9,3 +9,25 @@ export function stepSpike(s, dt) {
   if (s.y <= s.minY) { s.y = s.minY; s.vy = Math.abs(s.vy); }
   if (s.y + s.h >= s.maxY) { s.y = s.maxY - s.h; s.vy = -Math.abs(s.vy); }
 }
+
+export function stepPlatform(p, dt) {
+  const len = Math.hypot(p.bx - p.ax, p.by - p.ay) || 1;
+  p.t += p.dir * (p.speed * dt / len);
+  if (p.t >= 1) { p.t = 1; p.dir = -1; }
+  if (p.t <= 0) { p.t = 0; p.dir = 1; }
+  const nx = p.ax + (p.bx - p.ax) * p.t;
+  const ny = p.ay + (p.by - p.ay) * p.t;
+  p.dx = nx - p.x;
+  p.dy = ny - p.y;
+  p.x = nx;
+  p.y = ny;
+}
+
+export function resetPlatform(p) {
+  p.x = p.startAx;
+  p.y = p.startAy;
+  p.t = 0;
+  p.dir = 1;
+  p.dx = 0;
+  p.dy = 0;
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stepEnemy, stepSpike } from '../src/entities.js';
+import { stepEnemy, stepSpike, stepPlatform, resetPlatform } from '../src/entities.js';
 import { ENEMY_SPEED, SPIKE_SPEED } from '../src/constants.js';
 
 test('怪物左右巡逻并在边界折返', () => {
@@ -19,4 +19,33 @@ test('尖刺上下巡逻并在边界折返', () => {
   for (let i = 0; i < 10; i++) stepSpike(s, 1);
   assert.equal(s.y, 64 - 32);
   assert.equal(s.vy, -SPIKE_SPEED);
+});
+
+test('移动平台向 B 端移动', () => {
+  const p = { ax: 0, ay: 0, bx: 100, by: 0, w: 32, h: 8, speed: 50, x: 0, y: 0, t: 0, dir: 1, dx: 0, dy: 0 };
+  stepPlatform(p, 1);
+  assert.ok(p.x > 0);
+  assert.ok(p.dx > 0);
+});
+
+test('移动平台到 B 端后反向', () => {
+  const p = { ax: 0, ay: 0, bx: 100, by: 0, w: 32, h: 8, speed: 50, x: 0, y: 0, t: 0, dir: 1, dx: 0, dy: 0 };
+  for (let i = 0; i < 10; i++) stepPlatform(p, 1);
+  assert.equal(p.x, 100);
+  assert.equal(p.dir, -1);
+});
+
+test('移动平台斜向直线移动', () => {
+  const p = { ax: 0, ay: 0, bx: 80, by: 80, w: 32, h: 8, speed: 50, x: 0, y: 0, t: 0, dir: 1, dx: 0, dy: 0 };
+  stepPlatform(p, 0.1);
+  assert.ok(p.x > 0);
+  assert.ok(p.y > 0);
+});
+
+test('resetPlatform 恢复起点', () => {
+  const p = { ax: 0, ay: 0, bx: 100, by: 0, w: 32, h: 8, speed: 50, x: 0, y: 0, t: 0, dir: 1, dx: 0, dy: 0, startAx: 0, startAy: 0 };
+  for (let i = 0; i < 3; i++) stepPlatform(p, 1);
+  resetPlatform(p);
+  assert.equal(p.x, 0);
+  assert.equal(p.t, 0);
 });

@@ -15,3 +15,6 @@ export const SPIKE_SPEED = 80;
 export const ENEMY_SPEED = 60;
 export const COIN_SCORE = 10;
 export const TOTAL_LEVELS = 5;
+export const BOUNCE_VELOCITY = 800;
+export const TRAMPOLINE_VELOCITY = 1050;
+export const PORTAL_COOLDOWN = 0.4;
