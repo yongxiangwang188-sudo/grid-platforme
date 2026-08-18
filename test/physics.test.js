@@ -28,7 +28,7 @@ test('跳跃设置向上速度', () => {
   const lv = flatLevel();
   const p = createPlayer(0, TILE * 2 - PLAYER_H);
   p.onGround = true;
-  stepPlayer(p, { left: false, right: false, down: false, jump: true }, 1 / 60, lv);
+  stepPlayer(p, { left: false, right: false, down: false, jump: false, jumpPressed: true }, 1 / 60, lv);
   assert.ok(p.vy < 0);
   assert.equal(p.onGround, false);
 });
@@ -149,7 +149,7 @@ test('弹簧鞋提高跳跃力', () => {
   const p = createPlayer(0, TILE * 2 - 32);
   p.onGround = true;
   p.jumpMul = 1.5;
-  stepPlayer(p, { left: false, right: false, down: false, jump: true }, 1 / 60, lv);
+  stepPlayer(p, { left: false, right: false, down: false, jump: false, jumpPressed: true }, 1 / 60, lv);
   assert.ok(p.vy < -JUMP_SPEED);
 });
 

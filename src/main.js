@@ -91,7 +91,7 @@ function overlay(title, lines, keyHint) {
 }
 
 function handleSpace() {
-  if (input.state.jump) {
+  if (input.state.jumpPressed) {
     input.clearJump();
     return true;
   }
