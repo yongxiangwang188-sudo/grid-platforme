@@ -235,3 +235,15 @@ test('超时后重置为关卡时限', () => {
   stepGame(g, idle, 1 / 60);
   assert.equal(g.timeLeft, 30);
 });
+
+test('拾取金币事件带坐标', () => {
+  const g = createGame(makeLevel());
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.level.grid[2][2] = CELL.COIN;
+  const events = stepGame(g, idle, 1 / 60);
+  const coin = events.find((e) => e.type === 'coin');
+  assert.ok(coin);
+  assert.equal(coin.x, 2 * TILE + TILE / 2);
+  assert.equal(coin.y, 2 * TILE + TILE / 2);
+});

@@ -92,19 +92,19 @@ function collect(game, events) {
         level.grid[r][c] = CELL.EMPTY;
         game.coins += 1;
         game.score += COIN_SCORE;
-        events.push({ type: 'coin' });
+        events.push({ type: 'coin', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
       } else if (cell === CELL.HEART) {
         level.grid[r][c] = CELL.EMPTY;
         game.lives += 1;
-        events.push({ type: 'heart' });
+        events.push({ type: 'heart', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
       } else if (cell === CELL.INVINCIBLE) {
         level.grid[r][c] = CELL.EMPTY;
         game.invincible = INVINCIBLE_DURATION;
-        events.push({ type: 'invincible' });
+        events.push({ type: 'invincible', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
       } else if (cell === CELL.BIG) {
         level.grid[r][c] = CELL.EMPTY;
         game.big = BIG_DURATION;
-        events.push({ type: 'big' });
+        events.push({ type: 'big', x: c * TILE + TILE / 2, y: r * TILE + TILE / 2 });
       }
     }
   }
@@ -166,14 +166,14 @@ export function stepGame(game, input, dt) {
     if (game.big > 0) {
       e.dead = true;
       game.score += COIN_SCORE;
-      events.push({ type: 'kill' });
+      events.push({ type: 'kill', x: e.x + e.w / 2, y: e.y + e.h / 2 });
     } else if (game.invincible > 0) {
       // 无敌免疫怪物，无事发生
     } else if (player.vy > 0 && player.y + player.h - e.y < TILE * 0.5) {
       e.dead = true;
       player.vy = -STOMP_BOUNCE;
       game.score += COIN_SCORE;
-      events.push({ type: 'stomp' });
+      events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 });
     } else {
       damage(game);
       events.push({ type: 'damage' });
@@ -193,7 +193,7 @@ export function stepGame(game, input, dt) {
   if (rectsOverlap(player, exitRect)) {
     game.status = 'won';
     game.lives += 1;
-    events.push({ type: 'win' });
+    events.push({ type: 'win', x: level.exit.x + TILE / 2, y: level.exit.y + TILE / 2 });
   }
 
   return events;
