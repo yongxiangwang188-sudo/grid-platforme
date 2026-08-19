@@ -209,6 +209,70 @@ export function drawDeadTrees(ctx, w, h, base, t) {
   }
 }
 
+export function drawCamels(ctx, w, h, base, t) {
+  for (let i = 0; i < 2; i++) {
+    const cx = ((t * 6 + i * 300) % (w + 160)) - 80;
+    const s = 0.8 + i * 0.2;
+    const y = base - 18 * s;
+    ctx.strokeStyle = '#8a5a30';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 3 * s;
+    for (let j = 0; j < 2; j++) {
+      const lx = cx - 14 * s + j * 28 * s;
+      ctx.beginPath();
+      ctx.moveTo(lx, y);
+      ctx.lineTo(lx, y + 18 * s);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#c89650';
+    ctx.beginPath();
+    ctx.moveTo(cx - 20 * s, y - 14 * s);
+    ctx.quadraticCurveTo(cx - 8 * s, y - 26 * s, cx + 2 * s, y - 12 * s);
+    ctx.quadraticCurveTo(cx + 10 * s, y - 24 * s, cx + 20 * s, y - 12 * s);
+    ctx.lineTo(cx + 20 * s, y);
+    ctx.lineTo(cx - 20 * s, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#8a5a30';
+    ctx.lineWidth = 3 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx + 18 * s, y - 10 * s);
+    ctx.quadraticCurveTo(cx + 30 * s, y - 12 * s, cx + 34 * s, y - 16 * s);
+    ctx.stroke();
+    ctx.fillStyle = '#7a4a20';
+    ctx.beginPath();
+    ctx.arc(cx + 34 * s, y - 18 * s, 4 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawOasis(ctx, w, h, base, t) {
+  const ox = w * 0.62, oy = base;
+  ctx.fillStyle = '#3a8ab0';
+  ctx.beginPath();
+  ctx.ellipse(ox, oy, 34, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(180,230,250,0.6)';
+  ctx.beginPath();
+  ctx.ellipse(ox, oy, 24, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#5a3a20';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.quadraticCurveTo(ox + 6, oy - 16, ox + 14, oy - 22);
+  ctx.stroke();
+  ctx.fillStyle = '#3a8a30';
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i - 2) * 0.7;
+    const lx = ox + 14 + Math.cos(a) * 12;
+    const ly = oy - 22 + Math.sin(a) * 12;
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, 7, 3, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 export function drawHeatHaze(ctx, w, h, t) {
   for (let i = 0; i < 6; i++) {
     const y = h * 0.5 + i * h * 0.05;
@@ -459,6 +523,28 @@ export function drawGrassBackground(ctx, w, h, t) {
     ctx.lineTo(w * 0.72 + 17 + Math.cos(a) * 14, h * 0.5 + Math.sin(a) * 14);
     ctx.stroke();
   }
+  for (let i = 0; i < 3; i++) {
+    const rx = ((t * 20 + i * 210) % (w + 60)) - 30;
+    const ry = h * 0.86;
+    const hop = Math.abs(Math.sin(t * 6 + i * 2)) * 4;
+    ctx.fillStyle = '#d8d0c0';
+    ctx.beginPath();
+    ctx.arc(rx, ry - 6 - hop, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8e0d0';
+    ctx.beginPath();
+    ctx.arc(rx, ry - 8 - hop, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8a0a0';
+    ctx.beginPath();
+    ctx.ellipse(rx - 4, ry - 12 - hop, 4, 2, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(rx + 4, ry - 12 - hop, 4, 2, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#333';
+    ctx.beginPath();
+    ctx.arc(rx + 2, ry - 6 - hop, 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 export function drawFireBackground(ctx, w, h, t) {
@@ -542,6 +628,25 @@ export function drawFireBackground(ctx, w, h, t) {
     ctx.beginPath();
     ctx.ellipse(ex, ey, 8, 3, 0, 0, Math.PI * 2);
     ctx.fill();
+  }
+  for (let i = 0; i < 5; i++) {
+    const bx = (i * 130 + 60 + t * 25) % w;
+    const by = h * 0.6 + ((i * 41 + t * 80) % (h * 0.3));
+    const r = 4 + (i % 3) * 2;
+    const grad = ctx.createRadialGradient(bx - r * 0.3, by - r * 0.3, r * 0.2, bx, by, r);
+    grad.addColorStop(0, '#ffd060');
+    grad.addColorStop(0.6, '#ff8020');
+    grad.addColorStop(1, '#b03010');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(bx, by, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,180,60,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(bx, by - r - 4 - Math.sin(t * 8 + i) * 2);
+    ctx.lineTo(bx, by - r - 10 - Math.sin(t * 8 + i) * 3);
+    ctx.stroke();
   }
 }
 
@@ -727,15 +832,16 @@ export function drawOceanBackground(ctx, w, h, t) {
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.7)';
   ctx.lineWidth = 2;
-  for (let i = 0; i < 3; i++) {
-    const bx = ((t * 30 + i * 200) % (w + 80)) - 40;
-    const by = h * 0.1 + i * 16;
+  for (let i = 0; i < 6; i++) {
+    const bx = ((t * (30 + (i % 3) * 5) + i * 120) % (w + 80)) - 40;
+    const by = h * 0.08 + (i % 4) * 12 + Math.sin(t * 3 + i) * 4;
+    const flap = Math.sin(t * 10 + i) * 3;
     ctx.beginPath();
     ctx.moveTo(bx, by);
-    ctx.quadraticCurveTo(bx - 5, by - 4, bx - 10, by);
-    ctx.quadraticCurveTo(bx - 5, by + 4, bx, by);
-    ctx.quadraticCurveTo(bx + 5, by - 4, bx + 10, by);
-    ctx.quadraticCurveTo(bx + 5, by + 4, bx, by);
+    ctx.quadraticCurveTo(bx - 5, by - 4 - flap, bx - 10, by);
+    ctx.quadraticCurveTo(bx - 5, by + 4 + flap, bx, by);
+    ctx.quadraticCurveTo(bx + 5, by - 4 - flap, bx + 10, by);
+    ctx.quadraticCurveTo(bx + 5, by + 4 + flap, bx, by);
     ctx.stroke();
   }
   const sx = ((t * 12) % (w + 160)) - 80;
@@ -794,6 +900,8 @@ export function drawThemeBackground(ctx, w, h, t, theme) {
   drawCacti(ctx, w, h, h * 0.7, 'rgba(155,108,58,0.6)', t);
   drawDeadTrees(ctx, w, h, h * 0.72, t);
   drawDunes3D(ctx, w, h, t);
+  drawOasis(ctx, w, h, h * 0.72, t);
+  drawCamels(ctx, w, h, h * 0.74, t);
   drawHeatHaze(ctx, w, h, t);
   drawDust(ctx, w, h, t);
 }
