@@ -1,7 +1,7 @@
 import {
   TILE, INITIAL_LIVES, TIME_LIMIT, COIN_SCORE,
   INVINCIBLE_DURATION, BIG_DURATION, CRUMBLE_DELAY, STOMP_BOUNCE,
-  BOUNCE_VELOCITY, TRAMPOLINE_VELOCITY, PORTAL_COOLDOWN,
+  BOUNCE_VELOCITY, TRAMPOLINE_VELOCITY, PORTAL_COOLDOWN, PORTAL_INVULN,
   SHOE_DURATION, SHOE_JUMP_MUL, FAN_FORCE, BOOST_SPEED,
   FLICKER_PERIOD, MAGNET_DURATION, MAGNET_RADIUS, DASH_SPEED, DASH_DURATION,
   GEYSER_CYCLE, GEYSER_FORCE, ROLLER_SPEED,
@@ -193,6 +193,7 @@ function handlePortals(game, dt, events) {
       player.x = p.bx;
       player.y = p.by;
       game.portalCooldown = PORTAL_COOLDOWN;
+      game.invincible = Math.max(game.invincible, PORTAL_INVULN);
       events.push({ type: 'portal', x: p.bx + p.w / 2, y: p.by + p.h / 2 });
       return;
     }
@@ -200,6 +201,7 @@ function handlePortals(game, dt, events) {
       player.x = p.ax;
       player.y = p.ay;
       game.portalCooldown = PORTAL_COOLDOWN;
+      game.invincible = Math.max(game.invincible, PORTAL_INVULN);
       events.push({ type: 'portal', x: p.ax + p.w / 2, y: p.ay + p.h / 2 });
       return;
     }

@@ -290,6 +290,16 @@ test('传送门把玩家从 A 送到 B', () => {
   assert.equal(g.player.x, 6 * TILE);
 });
 
+test('传送后获得短暂无敌', () => {
+  const g = createGame(makeLevel({
+    portals: [{ ax: 2 * TILE, ay: 2 * TILE, bx: 6 * TILE, by: 2 * TILE, w: TILE, h: TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.invincible > 0);
+});
+
 test('移动平台带着玩家移动', () => {
   const g = createGame(makeLevel({
     platforms: [{ ax: 0, ay: 2 * TILE, bx: 100, by: 2 * TILE, w: TILE, h: TILE, speed: 50 }],
