@@ -32,7 +32,7 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
       if (cell === CELL.EMPTY || cell === CELL.SPAWN) continue;
       const x = c * TILE - camX, y = r * TILE;
       if (cell === CELL.SOLID || cell === CELL.CRUMBLE) {
-        drawBlock(ctx, x, y, TILE, cell === CELL.CRUMBLE, t);
+        drawBlock(ctx, x, y, TILE, cell === CELL.CRUMBLE, t, game.level.theme);
       } else if (cell === CELL.COIN) {
         drawCoin(ctx, x, y, TILE, t);
       } else if (cell === CELL.HEART) {
@@ -91,7 +91,7 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
 
   for (const e of level.enemies) {
     if (e.dead) continue;
-    drawEnemy(ctx, e.x - camX, e.y, e.w, e.h, t, e.type);
+    drawEnemy(ctx, e.x - camX, e.y, e.w, e.h, t, e.type, game.level.theme);
   }
 
   const big = game.big > 0;
@@ -105,6 +105,8 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
     moving: player.vx !== 0,
     vy: player.vy,
     onGround: player.onGround,
+    crouching: player.crouching,
+    dashing: game.dash > 0,
   });
 
   if (game.shield) {

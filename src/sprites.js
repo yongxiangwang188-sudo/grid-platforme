@@ -572,9 +572,18 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function drawBlock(ctx, x, y, size, crumble, t) {
-  const top = crumble ? '#a87d43' : '#c89a5c';
-  const side = crumble ? '#8a5f32' : '#a3763f';
+const BLOCK_COLORS = {
+  desert: { top: '#c89a5c', side: '#a3763f', crumbleTop: '#a87d43', crumbleSide: '#8a5f32', speck: 'rgba(90,60,25,0.18)' },
+  grass: { top: '#7ac85a', side: '#4e8a38', crumbleTop: '#5aa83f', crumbleSide: '#3e6e2a', speck: 'rgba(40,80,25,0.2)' },
+  fire: { top: '#8a4a3a', side: '#5a2a20', crumbleTop: '#6a3a2a', crumbleSide: '#4a2018', speck: 'rgba(40,10,5,0.25)' },
+  ice: { top: '#a8d8f0', side: '#6a9ac0', crumbleTop: '#88c0e0', crumbleSide: '#5a88a8', speck: 'rgba(40,70,100,0.2)' },
+  ocean: { top: '#c0b080', side: '#8a7a50', crumbleTop: '#a09060', crumbleSide: '#706040', speck: 'rgba(50,50,30,0.2)' },
+};
+
+export function drawBlock(ctx, x, y, size, crumble, t, theme = 'desert') {
+  const c = BLOCK_COLORS[theme] ?? BLOCK_COLORS.desert;
+  const top = crumble ? c.crumbleTop : c.top;
+  const side = crumble ? c.crumbleSide : c.side;
   const g = ctx.createLinearGradient(0, y, 0, y + size);
   g.addColorStop(0, top);
   g.addColorStop(1, side);
@@ -587,7 +596,7 @@ export function drawBlock(ctx, x, y, size, crumble, t) {
   ctx.strokeStyle = 'rgba(0,0,0,0.15)';
   ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
   if (!crumble) {
-    ctx.fillStyle = 'rgba(90,60,25,0.18)';
+    ctx.fillStyle = c.speck;
     ctx.fillRect(x + 6, y + 10, 3, 3);
     ctx.fillRect(x + size - 12, y + 16, 3, 3);
     ctx.fillRect(x + 14, y + size - 10, 3, 3);
@@ -715,18 +724,28 @@ export function drawSpike(ctx, x, y, w, h) {
   ctx.fill();
 }
 
-export function drawEnemy(ctx, x, y, w, h, t, type = 'normal') {
+const ENEMY_COLORS = {
+  desert: { normal: ['#ff8a7a', '#b02618'], runner: ['#f9a825', '#c17900'], flyer: ['#8e44ad', '#c39bd3'] },
+  grass: { normal: ['#6ab04c', '#3e7a28'], runner: ['#e8823a', '#b05a1e'], flyer: ['#3aa0a0', '#8ad0c8'] },
+  fire: { normal: ['#ff6b35', '#b02a10'], runner: ['#ffa500', '#c47000'], flyer: ['#d04030', '#f0a080'] },
+  ice: { normal: ['#6aa8e8', '#3068a8'], runner: ['#8ac8f0', '#4a80b0'], flyer: ['#c080f0', '#e0b8f8'] },
+  ocean: { normal: ['#4ab8d8', '#1e6a88'], runner: ['#e8b050', '#a87820'], flyer: ['#50b0e0', '#a0d8f0'] },
+};
+
+export function drawEnemy(ctx, x, y, w, h, t, type = 'normal', theme = 'desert') {
   const cx = x + w / 2, cy = y + h / 2;
+  const colors = ENEMY_COLORS[theme] ?? ENEMY_COLORS.desert;
 
   if (type === 'flyer') {
     const flap = Math.sin(t * 14) * 0.5;
+    const [fc, fw] = colors.flyer;
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.fillStyle = '#8e44ad';
+    ctx.fillStyle = fc;
     ctx.beginPath();
     ctx.ellipse(0, 0, h * 0.34, h * 0.3, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#c39bd3';
+    ctx.fillStyle = fw;
     ctx.beginPath();
     ctx.ellipse(-h * 0.34, -h * 0.08, h * 0.22, h * 0.12, flap, 0, Math.PI * 2);
     ctx.ellipse(h * 0.34, -h * 0.08, h * 0.22, h * 0.12, -flap, 0, Math.PI * 2);
@@ -745,20 +764,21 @@ export function drawEnemy(ctx, x, y, w, h, t, type = 'normal') {
     return;
   }
 
-  const bodyColor = type === 'runner' ? ['#f9a825', '#c17900'] : ['#ff8a7a', '#b02618'];
+  const bodyColor = type === 'runner' ? colors.runner : colors.normal;
   const squish = 1 + Math.sin(t * 8) * 0.06;
   ctx.save();
   ctx.translate(cx, cy + h * 0.1);
   ctx.scale(1 / squish, squish);
   const tailWag = Math.sin(t * 6) * 0.3;
-  ctx.strokeStyle = type === 'runner' ? '#c17900' : '#a5231a';
+  const tailColor = type === 'runner' ? colors.runner[1] : colors.normal[1];
+  ctx.strokeStyle = tailColor;
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(h * 0.32, h * 0.2);
   ctx.quadraticCurveTo(h * 0.52, h * 0.3 + tailWag * 10, h * 0.5, h * 0.12 + tailWag * 6);
   ctx.stroke();
-  ctx.fillStyle = type === 'runner' ? '#c17900' : '#a5231a';
+  ctx.fillStyle = tailColor;
   ctx.beginPath();
   ctx.moveTo(h * 0.5, h * 0.12 + tailWag * 6);
   ctx.lineTo(h * 0.6, h * 0.08 + tailWag * 6);
@@ -782,7 +802,7 @@ export function drawEnemy(ctx, x, y, w, h, t, type = 'normal') {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = type === 'runner' ? '#f9a825' : '#ff8a7a';
+  ctx.fillStyle = bodyColor[0];
   ctx.beginPath();
   ctx.moveTo(-h * 0.3, -h * 0.32);
   ctx.lineTo(-h * 0.42, -h * 0.5);
@@ -832,14 +852,14 @@ export function drawEnemy(ctx, x, y, w, h, t, type = 'normal') {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.fillStyle = type === 'runner' ? '#8a5a00' : '#5a1a10';
+  ctx.fillStyle = bodyColor[1];
   ctx.beginPath();
   ctx.ellipse(-h * 0.2, h * 0.44, h * 0.1, h * 0.1, 0, 0, Math.PI * 2);
   ctx.ellipse(h * 0.2, h * 0.44, h * 0.1, h * 0.1, 0, 0, Math.PI * 2);
   ctx.fill();
   if (type === 'runner') {
     const run = Math.sin(t * 16) * 3;
-    ctx.fillStyle = '#c17900';
+    ctx.fillStyle = bodyColor[1];
     ctx.fillRect(-h * 0.32, h * 0.44 + run, h * 0.1, h * 0.14);
     ctx.fillRect(h * 0.2, h * 0.44 - run, h * 0.1, h * 0.14);
   }
@@ -847,12 +867,13 @@ export function drawEnemy(ctx, x, y, w, h, t, type = 'normal') {
 }
 
 export function drawPlayer(ctx, x, y, w, h, t, opts = {}) {
-  const { big = false, invincible = false, moving = false, vy = 0, onGround = false } = opts;
+  const { big = false, invincible = false, moving = false, vy = 0, onGround = false, crouching = false, dashing = false } = opts;
   const cx = x + w / 2;
   const top = y;
   const bottom = y + h;
-  const walk = moving ? Math.sin(t * 14) : 0;
-  const air = !onGround;
+  const walk = moving && onGround ? Math.sin(t * 14) : 0;
+  const rising = !onGround && vy < -50;
+  const falling = !onGround && vy > 50;
 
   if (invincible) {
     ctx.save();
@@ -862,73 +883,85 @@ export function drawPlayer(ctx, x, y, w, h, t, opts = {}) {
 
   ctx.fillStyle = 'rgba(0,0,0,0.2)';
   ctx.beginPath();
-  ctx.ellipse(cx, bottom - 1, w * 0.55, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, bottom - 1, w * (crouching ? 0.6 : 0.55), 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const legSwing = walk * 6;
-  ctx.fillStyle = '#4a90d9';
-  ctx.beginPath();
-  ctx.ellipse(cx - w * 0.18, bottom - 2, w * 0.2, 6, 0, 0, Math.PI * 2);
-  ctx.ellipse(cx + w * 0.18 + legSwing, bottom - 2, w * 0.2, 6, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2f5d8a';
-  ctx.beginPath();
-  ctx.ellipse(cx - w * 0.18, bottom - 1, w * 0.2, 5, 0, 0, Math.PI * 2);
-  ctx.ellipse(cx + w * 0.18 + legSwing, bottom - 1, w * 0.2, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (crouching) {
+    ctx.fillStyle = '#4a90d9';
+    ctx.beginPath();
+    ctx.ellipse(cx - w * 0.26, bottom - 2, w * 0.2, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + w * 0.26, bottom - 2, w * 0.2, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = '#4a90d9';
+    ctx.beginPath();
+    ctx.ellipse(cx - w * 0.18, bottom - 2, w * 0.2, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + w * 0.18 + legSwing, bottom - 2, w * 0.2, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2f5d8a';
+    ctx.beginPath();
+    ctx.ellipse(cx - w * 0.18, bottom - 1, w * 0.2, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + w * 0.18 + legSwing, bottom - 1, w * 0.2, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  const bodyG = ctx.createLinearGradient(0, top + h * 0.3, 0, top + h * 0.85);
+  const bodyTop = top + h * (crouching ? 0.5 : 0.3);
+  const bodyH = h * (crouching ? 0.35 : 0.55);
+  const bodyG = ctx.createLinearGradient(0, bodyTop, 0, bodyTop + bodyH);
   bodyG.addColorStop(0, '#f2b45c');
   bodyG.addColorStop(1, '#d98a30');
   ctx.fillStyle = bodyG;
-  roundRect(ctx, cx - w * 0.32, top + h * 0.3, w * 0.64, h * 0.55, 5);
+  roundRect(ctx, cx - w * 0.32, bodyTop, w * 0.64, bodyH, 5);
   ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.2)';
   ctx.stroke();
   ctx.fillStyle = '#c0601a';
-  ctx.fillRect(cx - w * 0.32, top + h * 0.62, w * 0.64, h * 0.08);
+  ctx.fillRect(cx - w * 0.32, bodyTop + bodyH * 0.55, w * 0.64, h * 0.08);
 
+  const faceY = bodyTop + h * 0.02;
   ctx.fillStyle = '#f2d8a0';
   ctx.beginPath();
-  ctx.arc(cx, top + h * 0.32, w * 0.28, 0, Math.PI * 2);
+  ctx.arc(cx, faceY, w * 0.28, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#e8897a';
   ctx.beginPath();
-  ctx.arc(cx - w * 0.2, top + h * 0.34, w * 0.06, 0, Math.PI * 2);
-  ctx.arc(cx + w * 0.2, top + h * 0.34, w * 0.06, 0, Math.PI * 2);
+  ctx.arc(cx - w * 0.2, faceY + h * 0.02, w * 0.06, 0, Math.PI * 2);
+  ctx.arc(cx + w * 0.2, faceY + h * 0.02, w * 0.06, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#5b3a1e';
   ctx.beginPath();
-  ctx.arc(cx - w * 0.1, top + h * 0.3, w * 0.06, 0, Math.PI * 2);
-  ctx.arc(cx + w * 0.1, top + h * 0.3, w * 0.06, 0, Math.PI * 2);
+  ctx.arc(cx - w * 0.1, faceY - h * 0.02, w * 0.06, 0, Math.PI * 2);
+  ctx.arc(cx + w * 0.1, faceY - h * 0.02, w * 0.06, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.arc(cx - w * 0.12, top + h * 0.28, w * 0.02, 0, Math.PI * 2);
-  ctx.arc(cx + w * 0.08, top + h * 0.28, w * 0.02, 0, Math.PI * 2);
+  ctx.arc(cx - w * 0.12, faceY - h * 0.04, w * 0.02, 0, Math.PI * 2);
+  ctx.arc(cx + w * 0.08, faceY - h * 0.04, w * 0.02, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#d17a3a';
   ctx.beginPath();
-  ctx.arc(cx, top + h * 0.2, w * 0.05, 0, Math.PI * 2);
+  ctx.arc(cx, faceY - h * 0.1, w * 0.05, 0, Math.PI * 2);
   ctx.fill();
 
-  const hatG = ctx.createLinearGradient(0, top, 0, top + h * 0.28);
+  const hatTop = top + h * (crouching ? 0.36 : 0.22);
+  const hatG = ctx.createLinearGradient(0, top, 0, hatTop + h * 0.1);
   hatG.addColorStop(0, '#e74c3c');
   hatG.addColorStop(1, '#a93226');
   ctx.fillStyle = hatG;
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.44, top + h * 0.26);
-  ctx.lineTo(cx + w * 0.44, top + h * 0.26);
+  ctx.moveTo(cx - w * 0.44, hatTop + h * 0.06);
+  ctx.lineTo(cx + w * 0.44, hatTop + h * 0.06);
   ctx.lineTo(cx, top - h * 0.04);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#c0392b';
   ctx.beginPath();
-  ctx.moveTo(cx - w * 0.34, top + h * 0.24);
-  ctx.lineTo(cx + w * 0.34, top + h * 0.24);
+  ctx.moveTo(cx - w * 0.34, hatTop + h * 0.04);
+  ctx.lineTo(cx + w * 0.34, hatTop + h * 0.04);
   ctx.lineTo(cx, top + h * 0.02);
   ctx.closePath();
   ctx.fill();
@@ -941,16 +974,46 @@ export function drawPlayer(ctx, x, y, w, h, t, opts = {}) {
   ctx.strokeStyle = '#e8a040';
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx - w * 0.28, top + h * 0.44);
-  ctx.lineTo(cx - w * 0.44, top + h * 0.58 + armSwing * 6);
-  ctx.moveTo(cx + w * 0.28, top + h * 0.44);
-  ctx.lineTo(cx + w * 0.44, top + h * 0.58 - armSwing * 6);
-  ctx.stroke();
+  if (rising) {
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx - w * 0.5, bodyTop - h * 0.02);
+    ctx.moveTo(cx + w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx + w * 0.5, bodyTop - h * 0.02);
+    ctx.stroke();
+  } else if (falling) {
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx - w * 0.52, bodyTop + h * 0.08);
+    ctx.moveTo(cx + w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx + w * 0.52, bodyTop + h * 0.08);
+    ctx.stroke();
+  } else if (dashing) {
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx - w * 0.5, bodyTop + h * 0.3);
+    ctx.moveTo(cx + w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx + w * 0.5, bodyTop + h * 0.3);
+    ctx.stroke();
+  } else if (crouching) {
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.28, bodyTop + h * 0.1);
+    ctx.lineTo(cx - w * 0.4, bodyTop + h * 0.22);
+    ctx.moveTo(cx + w * 0.28, bodyTop + h * 0.1);
+    ctx.lineTo(cx + w * 0.4, bodyTop + h * 0.22);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx - w * 0.44, bodyTop + h * 0.28 + armSwing * 6);
+    ctx.moveTo(cx + w * 0.28, bodyTop + h * 0.14);
+    ctx.lineTo(cx + w * 0.44, bodyTop + h * 0.28 - armSwing * 6);
+    ctx.stroke();
+  }
   ctx.fillStyle = '#f2d8a0';
   ctx.beginPath();
-  ctx.arc(cx - w * 0.44, top + h * 0.58 + armSwing * 6, 3, 0, Math.PI * 2);
-  ctx.arc(cx + w * 0.44, top + h * 0.58 - armSwing * 6, 3, 0, Math.PI * 2);
+  ctx.arc(cx - w * 0.44, bodyTop + h * 0.28 + armSwing * 6, 3, 0, Math.PI * 2);
+  ctx.arc(cx + w * 0.44, bodyTop + h * 0.28 - armSwing * 6, 3, 0, Math.PI * 2);
   ctx.fill();
 
   if (invincible) ctx.restore();
