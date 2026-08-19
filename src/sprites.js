@@ -55,46 +55,87 @@ export function drawSky(ctx, w, h, t) {
 }
 
 export function drawPyramids(ctx, w, h, base, color, t) {
-  ctx.fillStyle = color;
   const pyr = [
     { x: 40, s: 1.0 }, { x: 160, s: 0.6 }, { x: 420, s: 0.9 }, { x: 540, s: 0.5 },
   ];
   for (const p of pyr) {
     const x = (p.x + t * 2) % (w + 160) - 80;
     const s = p.s;
+    const apexX = x + 40 * s, apexY = base - 52 * s;
+    const grad = ctx.createLinearGradient(x, base, x + 80 * s, base);
+    grad.addColorStop(0, 'rgba(210,160,100,0.6)');
+    grad.addColorStop(0.5, 'rgba(185,135,80,0.55)');
+    grad.addColorStop(1, 'rgba(150,105,60,0.6)');
+    ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(x, base);
-    ctx.lineTo(x + 40 * s, base - 52 * s);
+    ctx.lineTo(apexX, apexY);
     ctx.lineTo(x + 80 * s, base);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = 'rgba(255,240,200,0.35)';
     ctx.beginPath();
-    ctx.moveTo(x + 40 * s, base - 52 * s);
-    ctx.lineTo(x + 80 * s, base);
+    ctx.moveTo(apexX, apexY);
     ctx.lineTo(x + 40 * s, base);
+    ctx.lineTo(x, base);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = 'rgba(120,85,45,0.35)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 5; i++) {
+      const yy = base - i * 10 * s;
+      const half = (base - yy) / (base - apexY) * 40 * s;
+      ctx.beginPath();
+      ctx.moveTo(apexX - half, yy);
+      ctx.lineTo(apexX + half, yy);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(120,85,45,0.4)';
+    ctx.beginPath();
+    ctx.moveTo(x, base);
+    ctx.lineTo(apexX, apexY);
+    ctx.lineTo(x + 80 * s, base);
+    ctx.closePath();
+    ctx.stroke();
   }
 }
 
 export function drawMountains(ctx, w, h, base, color, t) {
-  ctx.fillStyle = color;
+  const peak = (x) => {
+    const a = Math.abs(Math.sin(x * 0.008 + 1));
+    const b = Math.abs(Math.sin(x * 0.017 + 3));
+    const c = Math.abs(Math.sin(x * 0.031 + 5));
+    return base - (a * 90 + b * 30 + c * 14);
+  };
+  const g = ctx.createLinearGradient(0, base - 130, 0, h);
+  g.addColorStop(0, 'rgba(235,180,120,0.55)');
+  g.addColorStop(0.35, 'rgba(200,145,90,0.5)');
+  g.addColorStop(1, 'rgba(170,118,70,0.45)');
+  ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x += 8) {
-    ctx.lineTo(x, base - Math.abs(Math.sin(x * 0.008 + 1)) * 90);
+  for (let x = 0; x <= w; x += 6) {
+    ctx.lineTo(x, peak(x));
   }
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.strokeStyle = 'rgba(255,240,210,0.4)';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  for (let x = 0; x <= w; x += 8) {
-    const peak = base - Math.abs(Math.sin(x * 0.008 + 1)) * 90;
-    if (Math.abs(Math.sin(x * 0.008 + 1)) > 0.82) {
-      if (x === 0) ctx.moveTo(x, peak); else ctx.lineTo(x, peak);
+  for (let x = 0; x <= w; x += 6) {
+    const y = peak(x);
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 6) {
+    const y = peak(x);
+    if (y < base - 95) {
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     } else {
-      ctx.lineTo(x, peak + 60);
+      ctx.lineTo(x, y + 200);
     }
   }
   ctx.lineTo(w, h);
@@ -277,19 +318,31 @@ function hills(ctx, w, h, base, amp, light, dark) {
   ctx.beginPath();
   ctx.moveTo(0, h);
   for (let x = 0; x <= w; x += 16) {
-    ctx.lineTo(x, base - Math.abs(Math.sin(x * 0.01)) * amp);
+    const a = Math.abs(Math.sin(x * 0.01));
+    const b = Math.abs(Math.sin(x * 0.023 + 2));
+    ctx.lineTo(x, base - (a * amp + b * amp * 0.3));
   }
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let x = 0; x <= w; x += 16) {
-    const y = base - Math.abs(Math.sin(x * 0.01)) * amp;
+    const y = base - (Math.abs(Math.sin(x * 0.01)) * amp + Math.abs(Math.sin(x * 0.023 + 2)) * amp * 0.3);
     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(30,60,20,0.2)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 2; i++) {
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 24) {
+      const y = base + 6 + i * 12 + Math.sin(x * 0.02 + i * 2) * 5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
 }
 
 export function drawGrassBackground(ctx, w, h, t) {
@@ -456,6 +509,33 @@ export function drawIceBackground(ctx, w, h, t) {
     ctx.lineTo(ix + 52 * s, h * 0.52);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = 'rgba(120,160,200,0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(ix, h * 0.52);
+    ctx.lineTo(ix + 26 * s, h * 0.18 - (i % 2) * 20);
+    ctx.lineTo(ix + 52 * s, h * 0.52);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,190,220,0.35)';
+    for (let k = 1; k < 3; k++) {
+      const yy = h * 0.52 - k * 14 * s;
+      const half = (h * 0.52 - yy) / (h * 0.52 - (h * 0.18 - (i % 2) * 20)) * 26 * s;
+      ctx.beginPath();
+      ctx.moveTo(ix + 26 * s - half, yy);
+      ctx.lineTo(ix + 26 * s + half, yy);
+      ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 20) {
+      const y = h * 0.62 + i * 14 + Math.sin(x * 0.025 + i) * 5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
   }
   for (let i = 0; i < 30; i++) {
     const x = (i * 83 + t * 12) % w;
