@@ -108,9 +108,10 @@ export function drawMountains(ctx, w, h, base, color, t) {
     return base - (a * 90 + b * 30 + c * 14);
   };
   const g = ctx.createLinearGradient(0, base - 130, 0, h);
-  g.addColorStop(0, 'rgba(235,180,120,0.55)');
-  g.addColorStop(0.35, 'rgba(200,145,90,0.5)');
-  g.addColorStop(1, 'rgba(170,118,70,0.45)');
+  g.addColorStop(0, 'rgba(240,190,130,0.6)');
+  g.addColorStop(0.35, 'rgba(205,150,95,0.55)');
+  g.addColorStop(0.7, 'rgba(175,125,75,0.5)');
+  g.addColorStop(1, 'rgba(150,105,60,0.45)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(0, h);
@@ -120,7 +121,22 @@ export function drawMountains(ctx, w, h, base, color, t) {
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,240,210,0.4)';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 6) {
+    const y = peak(x);
+    if (y < base - 92) {
+      ctx.lineTo(x, y);
+    } else {
+      ctx.lineTo(x, base - 92);
+    }
+  }
+  ctx.lineTo(w, base - 92);
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,240,210,0.45)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let x = 0; x <= w; x += 6) {
@@ -128,20 +144,29 @@ export function drawMountains(ctx, w, h, base, color, t) {
     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.beginPath();
-  for (let x = 0; x <= w; x += 6) {
-    const y = peak(x);
-    if (y < base - 95) {
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    } else {
-      ctx.lineTo(x, y + 200);
+  ctx.strokeStyle = 'rgba(150,105,60,0.35)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    const sx = i * (w / 6) + 30;
+    let started = false;
+    for (let x = sx; x < sx + 90; x += 6) {
+      const y = peak(x);
+      if (y < base - 20) {
+        if (!started) { ctx.moveTo(x, y + 6); started = true; }
+        else ctx.lineTo(x, y + 6 + Math.sin(x * 0.1 + i) * 8);
+      }
     }
+    ctx.stroke();
   }
-  ctx.lineTo(w, h);
-  ctx.lineTo(0, h);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillStyle = 'rgba(120,80,45,0.2)';
+  for (let i = 0; i < 8; i++) {
+    const mx = (i * 97 + 20) % w;
+    const my = base - 30 - (i % 5) * 20;
+    ctx.beginPath();
+    ctx.ellipse(mx, my, 14 + (i % 3) * 6, 4, 0.2 * (i % 2 ? 1 : -1), 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 export function drawSandDune(ctx, w, h, base, amp, light, dark, t, phase = 0) {
