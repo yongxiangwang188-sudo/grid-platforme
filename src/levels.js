@@ -18,7 +18,7 @@ export const LEVELS = [
       '........................................',
       '........................................',
       '........................................',
-      '........................................',
+      '......?$..X.......?$..X.................',
       '......####....####......................',
       'P..o..o..o..H...S...o...K...o....o..B..E',
       '###########CCC#######J##CCC####R#####G##',
@@ -27,6 +27,7 @@ export const LEVELS = [
       { x: 5 * TILE, y: G, w: TILE, h: TILE, minX: 4 * TILE, maxX: 8 * TILE, vx: 60, startX: 5 * TILE },
       { x: 28 * TILE, y: G, w: TILE, h: TILE, minX: 28 * TILE, maxX: 32 * TILE, vx: -60, startX: 28 * TILE },
       { type: 'flyer', x: 7 * TILE, y: 7 * TILE, baseY: 7 * TILE, w: TILE, h: TILE, minX: 6 * TILE, maxX: 16 * TILE, vx: 50, startX: 7 * TILE },
+      { type: 'turtle', x: 22 * TILE, y: G, w: TILE, h: TILE, minX: 20 * TILE, maxX: 26 * TILE, vx: 45, startX: 22 * TILE },
     ],
     spikes: [
       { x: 16 * TILE, y: 10 * TILE, w: TILE, h: TILE, minY: 9 * TILE, maxY: 11 * TILE, vy: 80, startY: 10 * TILE },
@@ -34,6 +35,9 @@ export const LEVELS = [
     ],
     portals: [
       { ax: 14 * TILE, ay: G, bx: 27 * TILE, by: G, w: TILE, h: TILE },
+    ],
+    pipes: [
+      { ax: 33 * TILE, ay: 9 * TILE, bx: 38 * TILE, by: 9 * TILE, w: TILE, h: TILE * 2 },
     ],
   },
   {
