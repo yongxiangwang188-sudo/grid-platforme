@@ -367,6 +367,15 @@ export function drawDunes3D(ctx, w, h, t) {
   drawSandDune(ctx, w, h, h * 0.88, 30, '#bd9050', '#8a5c24', t, 4.5);
 }
 
+export function drawAtmosphericMist(ctx, w, h, base, height, alpha, t) {
+  const g = ctx.createLinearGradient(0, base - height, 0, base);
+  g.addColorStop(0, 'rgba(220,200,180,0)');
+  g.addColorStop(0.6, `rgba(210,190,175,${alpha * 0.5})`);
+  g.addColorStop(1, `rgba(200,185,170,${alpha})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, base - height, w, height);
+}
+
 export function drawDeadTrees(ctx, w, h, base, t) {
   ctx.strokeStyle = 'rgba(90,60,35,0.6)';
   ctx.lineCap = 'round';
@@ -1365,7 +1374,9 @@ export function drawThemeBackground(ctx, w, h, t, theme) {
   if (theme === 'ocean') { drawOceanBackground(ctx, w, h, t); return; }
   drawSky(ctx, w, h, t);
   drawMountains(ctx, w, h, h * 0.5, 'rgba(214,160,105,0.4)', t);
+  drawAtmosphericMist(ctx, w, h, h * 0.52, h * 0.08, 0.35, t);
   drawPyramids(ctx, w, h, h * 0.58, 'rgba(200,145,85,0.5)', t);
+  drawAtmosphericMist(ctx, w, h, h * 0.6, h * 0.06, 0.28, t);
   drawRocks(ctx, w, h, h * 0.66, 'rgba(175,122,65,0.55)', t);
   drawCacti(ctx, w, h, h * 0.7, 'rgba(155,108,58,0.6)', t);
   drawDeadTrees(ctx, w, h, h * 0.72, t);
