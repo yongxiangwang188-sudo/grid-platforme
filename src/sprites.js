@@ -317,6 +317,22 @@ export function drawSandDune(ctx, w, h, base, amp, light, dark, t, phase = 0) {
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
+  const lgrad = ctx.createLinearGradient(0, 0, w, 0);
+  lgrad.addColorStop(0, 'rgba(120,70,30,0.16)');
+  lgrad.addColorStop(0.45, 'rgba(0,0,0,0)');
+  lgrad.addColorStop(1, 'rgba(255,235,190,0.16)');
+  ctx.fillStyle = lgrad;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, base);
+  for (let x = 0; x <= w; x += 16) {
+    const ripple = Math.sin(x * 0.02 + t * 0.6 + phase) * amp;
+    const ripple2 = Math.sin(x * 0.05 - t * 0.4 + phase) * amp * 0.25;
+    ctx.lineTo(x, base + ripple + ripple2);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
   ctx.fillStyle = 'rgba(255,235,190,0.28)';
   ctx.beginPath();
   ctx.moveTo(0, h);
@@ -1412,6 +1428,12 @@ export function drawThemeBackground(ctx, w, h, t, theme) {
   drawHeatHaze(ctx, w, h, t);
   drawSandstorm(ctx, w, h, t);
   drawDust(ctx, w, h, t);
+  const sunset = ctx.createRadialGradient(w * 0.8, h * 0.28, 40, w * 0.8, h * 0.28, w * 0.9);
+  sunset.addColorStop(0, 'rgba(255,190,110,0)');
+  sunset.addColorStop(0.5, 'rgba(255,170,90,0.06)');
+  sunset.addColorStop(1, 'rgba(255,150,70,0.14)');
+  ctx.fillStyle = sunset;
+  ctx.fillRect(0, 0, w, h);
 }
 
 function roundRect(ctx, x, y, w, h, r) {
