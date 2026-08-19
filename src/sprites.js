@@ -1,48 +1,56 @@
 export function drawSky(ctx, w, h, t) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#f9e3b8');
-  sky.addColorStop(0.45, '#f0c98a');
-  sky.addColorStop(1, '#d9a055');
+  sky.addColorStop(0, '#8fb8d8');
+  sky.addColorStop(0.35, '#d8b88a');
+  sky.addColorStop(0.65, '#e8b868');
+  sky.addColorStop(0.85, '#e0a050');
+  sky.addColorStop(1, '#d08838');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
-  const sunX = w * 0.8, sunY = h * 0.22;
-  const glow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 90);
-  glow.addColorStop(0, 'rgba(255,250,220,0.9)');
-  glow.addColorStop(0.4, 'rgba(255,240,180,0.35)');
-  glow.addColorStop(1, 'rgba(255,240,180,0)');
+  const sunX = w * 0.8, sunY = h * 0.28;
+  const glow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 140);
+  glow.addColorStop(0, 'rgba(255,250,230,0.95)');
+  glow.addColorStop(0.25, 'rgba(255,235,190,0.5)');
+  glow.addColorStop(0.6, 'rgba(255,220,160,0.2)');
+  glow.addColorStop(1, 'rgba(255,220,160,0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(sunX, sunY, 90, 0, Math.PI * 2);
+  ctx.arc(sunX, sunY, 140, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#fff6d8';
+  ctx.fillStyle = '#fff8e8';
   ctx.beginPath();
-  ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+  ctx.arc(sunX, sunY, 30, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,240,180,0.6)';
+  ctx.fillStyle = 'rgba(255,245,215,0.7)';
   ctx.beginPath();
-  ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+  ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
   ctx.fill();
 
   const cloud = (cx, cy, s, a) => {
-    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    ctx.fillStyle = `rgba(255,240,220,${a})`;
     ctx.beginPath();
     ctx.arc(cx, cy, 16 * s, 0, Math.PI * 2);
     ctx.arc(cx + 18 * s, cy - 6 * s, 13 * s, 0, Math.PI * 2);
     ctx.arc(cx + 34 * s, cy, 15 * s, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = `rgba(220,170,130,${a * 0.4})`;
+    ctx.beginPath();
+    ctx.arc(cx + 8 * s, cy + 4 * s, 15 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 24 * s, cy + 5 * s, 13 * s, 0, Math.PI * 2);
+    ctx.fill();
   };
-  cloud(60, h * 0.14, 1, 0.7);
-  cloud(200, h * 0.1, 0.6, 0.5);
-  cloud(320, h * 0.3, 0.8, 0.45);
-  cloud(500, h * 0.18, 0.55, 0.4);
+  cloud(60, h * 0.12, 1, 0.65);
+  cloud(200, h * 0.1, 0.6, 0.45);
+  cloud(320, h * 0.26, 0.8, 0.4);
+  cloud(500, h * 0.16, 0.55, 0.35);
 
-  ctx.strokeStyle = 'rgba(90,60,30,0.5)';
+  ctx.strokeStyle = 'rgba(70,50,30,0.5)';
   ctx.lineWidth = 1.5;
   for (let i = 0; i < 3; i++) {
     const bx = ((t * 25 + i * 180) % (w + 80)) - 40;
-    const by = h * 0.12 + Math.sin(t * 2 + i) * 12 + i * 20;
+    const by = h * 0.1 + Math.sin(t * 2 + i) * 12 + i * 20;
     const wing = Math.sin(t * 10 + i * 2) * 4;
     ctx.beginPath();
     ctx.moveTo(bx, by);
@@ -108,10 +116,10 @@ export function drawMountains(ctx, w, h, base, color, t) {
     return base - (a * 90 + b * 30 + c * 14);
   };
   const g = ctx.createLinearGradient(0, base - 130, 0, h);
-  g.addColorStop(0, 'rgba(240,190,130,0.6)');
-  g.addColorStop(0.35, 'rgba(205,150,95,0.55)');
-  g.addColorStop(0.7, 'rgba(175,125,75,0.5)');
-  g.addColorStop(1, 'rgba(150,105,60,0.45)');
+  g.addColorStop(0, 'rgba(150,120,100,0.55)');
+  g.addColorStop(0.35, 'rgba(170,135,108,0.52)');
+  g.addColorStop(0.7, 'rgba(185,148,115,0.48)');
+  g.addColorStop(1, 'rgba(200,160,120,0.45)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(0, h);
@@ -186,7 +194,22 @@ export function drawSandDune(ctx, w, h, base, amp, light, dark, t, phase = 0) {
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,225,160,0.4)';
+  ctx.fillStyle = 'rgba(255,235,190,0.28)';
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  ctx.lineTo(0, base);
+  for (let x = 0; x <= w; x += 16) {
+    const ripple = Math.sin(x * 0.02 + t * 0.6 + phase) * amp;
+    const ripple2 = Math.sin(x * 0.05 - t * 0.4 + phase) * amp * 0.25;
+    const y = base + ripple + ripple2;
+    ctx.lineTo(x, y);
+    if (Math.sin(x * 0.02 + t * 0.6 + phase) > 0) ctx.lineTo(x, y + 3);
+    else ctx.lineTo(x, y - 1);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,225,170,0.5)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let x = 0; x <= w; x += 16) {
@@ -194,15 +217,23 @@ export function drawSandDune(ctx, w, h, base, amp, light, dark, t, phase = 0) {
     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.strokeStyle = 'rgba(150,100,50,0.2)';
   ctx.lineWidth = 1;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 20) {
-      const yy = base + 8 + i * 10 + Math.sin(x * 0.03 + t + i * 2) * 4;
+    for (let x = 0; x <= w; x += 12) {
+      const yy = base + 6 + i * 9 + Math.sin(x * 0.035 + t * 0.8 + i * 2) * 4;
       if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
     }
     ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(90,60,30,0.12)';
+  for (let i = 0; i < 14; i++) {
+    const dx = (i * 89 + 30) % w;
+    const dy = base + 8 + ((i * 53) % 20);
+    ctx.beginPath();
+    ctx.arc(dx, dy + Math.sin(dx * 0.05 + phase) * 3, 1.5 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
