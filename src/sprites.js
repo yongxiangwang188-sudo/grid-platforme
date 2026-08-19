@@ -23,6 +23,45 @@ export function drawSky(ctx, w, h, t) {
   cloud(280, h * 0.3, 0.7, 0.5);
 }
 
+export function drawMountains(ctx, w, h, base, color, t) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 8) {
+    ctx.lineTo(x, base - Math.abs(Math.sin(x * 0.008 + 1)) * 90);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+}
+
+export function drawCacti(ctx, w, h, base, color, t) {
+  ctx.fillStyle = color;
+  const cacti = [
+    { x: 60, s: 1.0 }, { x: 200, s: 0.7 }, { x: 340, s: 1.2 }, { x: 500, s: 0.8 },
+  ];
+  for (const c of cacti) {
+    const x = (c.x + t * 3) % (w + 120) - 60;
+    const s = c.s;
+    ctx.fillRect(x, base - 34 * s, 10 * s, 34 * s);
+    ctx.fillRect(x - 12 * s, base - 26 * s, 10 * s, 16 * s);
+    ctx.fillRect(x + 12 * s, base - 22 * s, 10 * s, 14 * s);
+    ctx.fillRect(x - 20 * s, base - 18 * s, 8 * s, 10 * s);
+  }
+}
+
+export function drawDust(ctx, w, h, t) {
+  for (let i = 0; i < 16; i++) {
+    const x = (i * 137 + t * (8 + (i % 3) * 4)) % w;
+    const y = h * 0.4 + ((i * 53 + t * 20) % (h * 0.5));
+    const a = 0.12 + (i % 5) * 0.03;
+    ctx.fillStyle = `rgba(255,230,180,${a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 export function drawSandDune(ctx, w, h, base, amp, color, t) {
   ctx.fillStyle = color;
   ctx.beginPath();
@@ -168,15 +207,44 @@ export function drawSpike(ctx, x, y, w, h) {
   ctx.fill();
 }
 
-export function drawEnemy(ctx, x, y, w, h, t) {
+export function drawEnemy(ctx, x, y, w, h, t, type = 'normal') {
   const cx = x + w / 2, cy = y + h / 2;
+
+  if (type === 'flyer') {
+    const flap = Math.sin(t * 14) * 0.5;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = '#8e44ad';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, h * 0.34, h * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c39bd3';
+    ctx.beginPath();
+    ctx.ellipse(-h * 0.34, -h * 0.08, h * 0.22, h * 0.12, flap, 0, Math.PI * 2);
+    ctx.ellipse(h * 0.34, -h * 0.08, h * 0.22, h * 0.12, -flap, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(-h * 0.12, -h * 0.06, h * 0.09, 0, Math.PI * 2);
+    ctx.arc(h * 0.12, -h * 0.06, h * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#222';
+    ctx.beginPath();
+    ctx.arc(-h * 0.12, -h * 0.06, h * 0.04, 0, Math.PI * 2);
+    ctx.arc(h * 0.12, -h * 0.06, h * 0.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  const bodyColor = type === 'runner' ? ['#f9a825', '#c17900'] : ['#ff8a7a', '#b02618'];
   const squish = 1 + Math.sin(t * 8) * 0.06;
   ctx.save();
   ctx.translate(cx, cy + h * 0.1);
   ctx.scale(1 / squish, squish);
   const body = ctx.createRadialGradient(0, -h * 0.2, h * 0.1, 0, 0, h * 0.7);
-  body.addColorStop(0, '#ff8a7a');
-  body.addColorStop(1, '#b02618');
+  body.addColorStop(0, bodyColor[0]);
+  body.addColorStop(1, bodyColor[1]);
   ctx.fillStyle = body;
   ctx.beginPath();
   ctx.arc(0, 0, h * 0.42, 0, Math.PI * 2);
@@ -199,11 +267,17 @@ export function drawEnemy(ctx, x, y, w, h, t) {
   ctx.beginPath();
   ctx.arc(0, h * 0.12, h * 0.16, 0.15 * Math.PI, 0.85 * Math.PI);
   ctx.stroke();
-  ctx.fillStyle = '#5a1a10';
+  ctx.fillStyle = type === 'runner' ? '#8a5a00' : '#5a1a10';
   ctx.beginPath();
   ctx.ellipse(-h * 0.2, h * 0.42, h * 0.1, h * 0.12, 0, 0, Math.PI * 2);
   ctx.ellipse(h * 0.2, h * 0.42, h * 0.1, h * 0.12, 0, 0, Math.PI * 2);
   ctx.fill();
+  if (type === 'runner') {
+    const run = Math.sin(t * 16) * 3;
+    ctx.fillStyle = '#c17900';
+    ctx.fillRect(-h * 0.3, h * 0.42 + run, h * 0.1, h * 0.14);
+    ctx.fillRect(h * 0.2, h * 0.42 - run, h * 0.1, h * 0.14);
+  }
   ctx.restore();
 }
 

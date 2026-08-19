@@ -1,7 +1,8 @@
 import { TILE } from './constants.js';
 import { CELL } from './level.js';
 import {
-  drawSky, drawSandDune, drawBlock, drawCoin, drawHeart,
+  drawSky, drawSandDune, drawMountains, drawCacti, drawDust,
+  drawBlock, drawCoin, drawHeart,
   drawPowerup, drawSpike, drawEnemy, drawPlayer, drawGate,
   drawBouncePad, drawTrampoline, drawPlatform, drawPortal,
   drawShoe, drawFan, drawBoost, drawIce, drawFlicker,
@@ -11,8 +12,10 @@ import { drawParticles } from './particles.js';
 
 export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = null) {
   drawSky(ctx, canvasW, canvasH, t);
-  drawSandDune(ctx, canvasW, canvasH, canvasH * 0.62, 14, 'rgba(196,140,80,0.5)', t);
+  drawMountains(ctx, canvasW, canvasH, canvasH * 0.58, 'rgba(196,140,80,0.4)', t);
+  drawCacti(ctx, canvasW, canvasH, canvasH * 0.68, 'rgba(160,110,60,0.5)', t);
   drawSandDune(ctx, canvasW, canvasH, canvasH * 0.74, 10, 'rgba(168,112,58,0.6)', t);
+  drawDust(ctx, canvasW, canvasH, t);
 
   const { level, player } = game;
 
@@ -76,7 +79,7 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
 
   for (const e of level.enemies) {
     if (e.dead) continue;
-    drawEnemy(ctx, e.x - camX, e.y, e.w, e.h, t);
+    drawEnemy(ctx, e.x - camX, e.y, e.w, e.h, t, e.type);
   }
 
   const big = game.big > 0;

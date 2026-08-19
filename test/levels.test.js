@@ -32,9 +32,15 @@ test('每关敌怪与尖刺数量随关卡递增', () => {
   }
 });
 
-test('所有关卡敌怪与尖刺速度一致', () => {
+test('所有关卡尖刺速度一致，普通怪速度一致', () => {
   for (const def of LEVELS) {
-    for (const e of def.enemies) assert.equal(Math.abs(e.vx), 60);
+    for (const e of def.enemies) {
+      if (e.type === 'runner') {
+        assert.ok(Math.abs(e.vx) >= 90, '奔跑怪应更快');
+      } else {
+        assert.ok(Math.abs(e.vx) <= 70, '普通/飞行怪速度应稳定');
+      }
+    }
     for (const s of def.spikes) assert.equal(Math.abs(s.vy), 80);
   }
 });

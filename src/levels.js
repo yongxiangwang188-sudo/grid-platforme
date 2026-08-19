@@ -25,6 +25,7 @@ export const LEVELS = [
     enemies: [
       { x: 5 * TILE, y: G, w: TILE, h: TILE, minX: 4 * TILE, maxX: 8 * TILE, vx: 60, startX: 5 * TILE },
       { x: 28 * TILE, y: G, w: TILE, h: TILE, minX: 28 * TILE, maxX: 32 * TILE, vx: -60, startX: 28 * TILE },
+      { type: 'flyer', x: 7 * TILE, y: 7 * TILE, baseY: 7 * TILE, w: TILE, h: TILE, minX: 6 * TILE, maxX: 16 * TILE, vx: 50, startX: 7 * TILE },
     ],
     spikes: [
       { x: 16 * TILE, y: 10 * TILE, w: TILE, h: TILE, minY: 9 * TILE, maxY: 11 * TILE, vy: 80, startY: 10 * TILE },
@@ -49,12 +50,13 @@ export const LEVELS = [
       '........................................',
       '.....####...####...####...####..........',
       'P..o....o....o....M....o....o....o..B..E',
-      '#########>####CCC########J##CCC#########',
+      '#########>###T####CCC#####JT###CCC######',
     ],
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 6 * TILE, vx: 60, startX: 3 * TILE },
       { x: 13 * TILE, y: G, w: TILE, h: TILE, minX: 12 * TILE, maxX: 16 * TILE, vx: 60, startX: 13 * TILE },
-      { x: 30 * TILE, y: G, w: TILE, h: TILE, minX: 28 * TILE, maxX: 33 * TILE, vx: -60, startX: 30 * TILE },
+      { type: 'runner', x: 30 * TILE, y: G, w: TILE, h: TILE, minX: 28 * TILE, maxX: 33 * TILE, vx: 90, startX: 30 * TILE },
+      { type: 'flyer', x: 6 * TILE, y: 7 * TILE, baseY: 7 * TILE, w: TILE, h: TILE, minX: 5 * TILE, maxX: 9 * TILE, vx: 55, startX: 6 * TILE },
     ],
     spikes: [
       { x: 9 * TILE, y: 10 * TILE, w: TILE, h: TILE, minY: 8 * TILE, maxY: 11 * TILE, vy: 80, startY: 10 * TILE },
@@ -80,12 +82,13 @@ export const LEVELS = [
       '........................................',
       '........####....####......####..........',
       'P..o...o.....o.....H...o....o....I..o..E',
-      '###########CCC###F##CCCC#J###CCC########',
+      '###########CCC###FT#CCCC#JT###CCC#######',
     ],
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 5 * TILE, vx: 60, startX: 3 * TILE },
       { x: 16 * TILE, y: G, w: TILE, h: TILE, minX: 15 * TILE, maxX: 19 * TILE, vx: 60, startX: 16 * TILE },
-      { x: 30 * TILE, y: G, w: TILE, h: TILE, minX: 29 * TILE, maxX: 33 * TILE, vx: -60, startX: 30 * TILE },
+      { type: 'runner', x: 30 * TILE, y: G, w: TILE, h: TILE, minX: 29 * TILE, maxX: 33 * TILE, vx: 95, startX: 30 * TILE },
+      { type: 'flyer', x: 10 * TILE, y: 7 * TILE, baseY: 7 * TILE, w: TILE, h: TILE, minX: 8 * TILE, maxX: 13 * TILE, vx: 60, startX: 10 * TILE },
     ],
     spikes: [
       { x: 7 * TILE, y: 10 * TILE, w: TILE, h: TILE, minY: 8 * TILE, maxY: 11 * TILE, vy: 80, startY: 10 * TILE },
@@ -117,7 +120,8 @@ export const LEVELS = [
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 5 * TILE, vx: 60, startX: 3 * TILE },
       { x: 20 * TILE, y: G, w: TILE, h: TILE, minX: 19 * TILE, maxX: 23 * TILE, vx: 60, startX: 20 * TILE },
-      { x: 32 * TILE, y: G, w: TILE, h: TILE, minX: 31 * TILE, maxX: 35 * TILE, vx: -60, startX: 32 * TILE },
+      { type: 'runner', x: 32 * TILE, y: G, w: TILE, h: TILE, minX: 31 * TILE, maxX: 35 * TILE, vx: 100, startX: 32 * TILE },
+      { type: 'flyer', x: 12 * TILE, y: 6 * TILE, baseY: 6 * TILE, w: TILE, h: TILE, minX: 10 * TILE, maxX: 21 * TILE, vx: 65, startX: 12 * TILE },
     ],
     spikes: [
       { x: 8 * TILE, y: 10 * TILE, w: TILE, h: TILE, minY: 8 * TILE, maxY: 11 * TILE, vy: 80, startY: 10 * TILE },
@@ -149,8 +153,9 @@ export const LEVELS = [
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 5 * TILE, vx: 60, startX: 3 * TILE },
       { x: 13 * TILE, y: G, w: TILE, h: TILE, minX: 12 * TILE, maxX: 16 * TILE, vx: 60, startX: 13 * TILE },
-      { x: 22 * TILE, y: G, w: TILE, h: TILE, minX: 21 * TILE, maxX: 25 * TILE, vx: -60, startX: 22 * TILE },
-      { x: 33 * TILE, y: G, w: TILE, h: TILE, minX: 32 * TILE, maxX: 36 * TILE, vx: 60, startX: 33 * TILE },
+      { type: 'runner', x: 22 * TILE, y: G, w: TILE, h: TILE, minX: 21 * TILE, maxX: 25 * TILE, vx: 105, startX: 22 * TILE },
+      { type: 'runner', x: 33 * TILE, y: G, w: TILE, h: TILE, minX: 32 * TILE, maxX: 36 * TILE, vx: 105, startX: 33 * TILE },
+      { type: 'flyer', x: 9 * TILE, y: 6 * TILE, baseY: 6 * TILE, w: TILE, h: TILE, minX: 6 * TILE, maxX: 16 * TILE, vx: 70, startX: 9 * TILE },
     ],
     spikes: [
       { x: 7 * TILE, y: 10 * TILE, w: TILE, h: TILE, minY: 7 * TILE, maxY: 11 * TILE, vy: 80, startY: 10 * TILE },
