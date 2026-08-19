@@ -176,69 +176,81 @@ export function drawPyramids(ctx, w, h, base, color, t) {
 
 export function drawMountains(ctx, w, h, base, color, t) {
   const peak = (x) => {
-    const a = Math.abs(Math.sin(x * 0.008 + 1));
-    const b = Math.abs(Math.sin(x * 0.017 + 3));
-    const c = Math.abs(Math.sin(x * 0.031 + 5));
-    return base - (a * 90 + b * 30 + c * 14);
+    const a = Math.abs(Math.sin(x * 0.006 + 1.3));
+    const b = Math.abs(Math.sin(x * 0.014 + 3.1));
+    const c = Math.abs(Math.sin(x * 0.027 + 5.2));
+    const d = Math.abs(Math.sin(x * 0.055 + 7.7));
+    return base - (a * 88 + b * 32 + c * 15 + d * 6);
   };
   const g = ctx.createLinearGradient(0, base - 130, 0, h);
-  g.addColorStop(0, 'rgba(150,120,100,0.55)');
-  g.addColorStop(0.35, 'rgba(170,135,108,0.52)');
-  g.addColorStop(0.7, 'rgba(185,148,115,0.48)');
-  g.addColorStop(1, 'rgba(200,160,120,0.45)');
+  g.addColorStop(0, 'rgba(148,120,102,0.58)');
+  g.addColorStop(0.4, 'rgba(172,140,112,0.54)');
+  g.addColorStop(0.75, 'rgba(190,155,120,0.5)');
+  g.addColorStop(1, 'rgba(200,165,125,0.46)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x += 6) {
+  for (let x = 0; x <= w; x += 5) {
     ctx.lineTo(x, peak(x));
   }
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillStyle = 'rgba(80,60,45,0.18)';
   ctx.beginPath();
   ctx.moveTo(0, h);
-  for (let x = 0; x <= w; x += 6) {
-    const y = peak(x);
-    if (y < base - 92) {
-      ctx.lineTo(x, y);
-    } else {
-      ctx.lineTo(x, base - 92);
-    }
+  for (let x = 0; x <= w; x += 5) {
+    ctx.lineTo(x, peak(x) + 18);
   }
-  ctx.lineTo(w, base - 92);
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,240,210,0.45)';
-  ctx.lineWidth = 2;
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
   ctx.beginPath();
-  for (let x = 0; x <= w; x += 6) {
+  ctx.moveTo(0, h);
+  let snowStart = false;
+  for (let x = 0; x <= w; x += 5) {
+    const y = peak(x);
+    const snowline = base - 78 - Math.sin(x * 0.02 + 2) * 8;
+    if (y < snowline) {
+      if (!snowStart) { ctx.moveTo(x, snowline); snowStart = true; }
+      ctx.lineTo(x, y);
+    } else {
+      if (snowStart) { ctx.lineTo(x, snowline); snowStart = false; }
+      ctx.lineTo(x, snowline);
+    }
+  }
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,244,220,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 5) {
     const y = peak(x);
     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(150,105,60,0.35)';
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < 6; i++) {
+  ctx.strokeStyle = 'rgba(90,65,45,0.3)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 9; i++) {
+    const sx = (i * (w / 9) + 40 + Math.sin(i * 3) * 20);
     ctx.beginPath();
-    const sx = i * (w / 6) + 30;
-    let started = false;
-    for (let x = sx; x < sx + 90; x += 6) {
-      const y = peak(x);
-      if (y < base - 20) {
-        if (!started) { ctx.moveTo(x, y + 6); started = true; }
-        else ctx.lineTo(x, y + 6 + Math.sin(x * 0.1 + i) * 8);
-      }
+    const ry = peak(sx) + 12;
+    for (let k = 0; k <= 3; k++) {
+      const yy = ry + k * 26 + Math.sin(sx * 0.05 + k) * 10;
+      const xx = sx + Math.sin(sx * 0.04 + k * 2) * 18;
+      if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
     }
     ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(120,80,45,0.2)';
-  for (let i = 0; i < 8; i++) {
-    const mx = (i * 97 + 20) % w;
-    const my = base - 30 - (i % 5) * 20;
+  ctx.fillStyle = 'rgba(70,50,32,0.16)';
+  for (let i = 0; i < 12; i++) {
+    const mx = (i * 83 + 25) % w;
+    const my = base - 18 - ((i * 37) % 70);
     ctx.beginPath();
-    ctx.ellipse(mx, my, 14 + (i % 3) * 6, 4, 0.2 * (i % 2 ? 1 : -1), 0, Math.PI * 2);
+    ctx.ellipse(mx, my, 12 + (i % 4) * 7, 3.5, 0.15 * (i % 2 ? 1 : -1), 0, Math.PI * 2);
     ctx.fill();
   }
 }
