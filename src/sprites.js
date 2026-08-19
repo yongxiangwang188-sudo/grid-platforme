@@ -28,6 +28,16 @@ export function drawSky(ctx, w, h, t) {
   ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
   ctx.fill();
 
+  for (let i = 0; i < 20; i++) {
+    const sx = (i * 97 + 13) % w;
+    const sy = (i * 53 + 7) % (h * 0.4);
+    const tw = 0.3 + Math.abs(Math.sin(t * 2 + i)) * 0.6;
+    ctx.fillStyle = `rgba(255,255,240,${0.25 * tw})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.8 + (i % 3) * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   const cloud = (cx, cy, s, a) => {
     ctx.fillStyle = `rgba(255,240,220,${a})`;
     ctx.beginPath();
@@ -46,19 +56,59 @@ export function drawSky(ctx, w, h, t) {
   cloud(320, h * 0.26, 0.8, 0.4);
   cloud(500, h * 0.16, 0.55, 0.35);
 
-  ctx.strokeStyle = 'rgba(70,50,30,0.5)';
+  ctx.strokeStyle = 'rgba(60,45,30,0.55)';
   ctx.lineWidth = 1.5;
-  for (let i = 0; i < 3; i++) {
-    const bx = ((t * 25 + i * 180) % (w + 80)) - 40;
-    const by = h * 0.1 + Math.sin(t * 2 + i) * 12 + i * 20;
-    const wing = Math.sin(t * 10 + i * 2) * 4;
+  const drawGoose = (bx, by, s, flap) => {
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.scale(s, s);
+    ctx.fillStyle = 'rgba(70,55,40,0.85)';
     ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.quadraticCurveTo(bx - 6, by - wing, bx - 12, by);
-    ctx.quadraticCurveTo(bx - 6, by + wing, bx, by);
-    ctx.quadraticCurveTo(bx + 6, by - wing, bx + 12, by);
-    ctx.quadraticCurveTo(bx + 6, by + wing, bx, by);
-    ctx.stroke();
+    ctx.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(70,55,40,0.9)';
+    ctx.beginPath();
+    ctx.ellipse(-8, -1, 3, 1.5, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(230,180,90,0.9)';
+    ctx.beginPath();
+    ctx.moveTo(-10, -1);
+    ctx.lineTo(-13, -1);
+    ctx.lineTo(-10, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(50,38,26,0.9)';
+    const u = flap * 6;
+    ctx.beginPath();
+    ctx.moveTo(0, -2);
+    ctx.quadraticCurveTo(-6, -5 - u, -13, -3 - u * 1.4);
+    ctx.quadraticCurveTo(-7, -1, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.quadraticCurveTo(-6, 5 + u, -13, 3 + u * 1.4);
+    ctx.quadraticCurveTo(-7, 1, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(90,72,52,0.85)';
+    ctx.beginPath();
+    ctx.ellipse(3, 0, 6, 2.5, -0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  const geese = [
+    { off: 0, y: 0, s: 1.0, lead: true },
+    { off: -34, y: 10, s: 0.85 },
+    { off: -66, y: 18, s: 0.75 },
+    { off: 34, y: 10, s: 0.85 },
+    { off: 66, y: 18, s: 0.75 },
+  ];
+  const gx = ((t * 18) % (w + 180)) - 90;
+  const gy = h * 0.14;
+  for (const gs of geese) {
+    const flap = Math.sin(t * 6 + gs.off) * 0.5;
+    drawGoose(gx + gs.off, gy + gs.y + Math.sin(t * 2 + gs.off * 0.1) * 3, gs.s, flap);
   }
 }
 
@@ -421,6 +471,17 @@ export function drawDust(ctx, w, h, t) {
       ctx.arc(x - r * 2, y - r, r * 0.5, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+  ctx.strokeStyle = 'rgba(214,160,95,0.25)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    const baseY = h * 0.72 + i * h * 0.05;
+    for (let x = 0; x <= w; x += 16) {
+      const y = baseY + Math.sin(x * 0.03 + t * 2.5 + i * 1.8) * 5;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
   }
 }
 
