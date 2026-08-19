@@ -507,6 +507,54 @@ export function drawOasis(ctx, w, h, base, t) {
     ctx.lineWidth = 1.5;
     ctx.stroke();
   }
+  ctx.fillStyle = 'rgba(160,130,100,0.6)';
+  for (let i = 0; i < 8; i++) {
+    const rx = ox - 36 + i * 10 + (i % 2) * 4;
+    const ry = oy + 6 - (i % 3) * 2;
+    ctx.beginPath();
+    ctx.ellipse(rx, ry, 3 + (i % 3) * 1.5, 2 + (i % 2), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(230,215,190,0.5)';
+    ctx.beginPath();
+    ctx.ellipse(rx - 1, ry - 1, 1.5, 1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(160,130,100,0.6)';
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = '#4a8a30';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ox + 20, oy + 2);
+  ctx.quadraticCurveTo(ox + 24, oy + 8, ox + 26, oy + 14);
+  ctx.moveTo(ox - 22, oy + 3);
+  ctx.quadraticCurveTo(ox - 20, oy + 8, ox - 18, oy + 13);
+  ctx.stroke();
+  ctx.restore();
+  for (let i = 0; i < 2; i++) {
+    const bx = ox - 6 + i * 16;
+    const by = oy - 3 - (i % 2) * 2;
+    const bob = Math.sin(t * 3 + i * 2) * 1.5;
+    ctx.fillStyle = '#e8e0d0';
+    ctx.beginPath();
+    ctx.ellipse(bx, by + bob, 4, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d0c8b8';
+    ctx.beginPath();
+    ctx.arc(bx + 3, by + bob, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8a048';
+    ctx.beginPath();
+    ctx.moveTo(bx + 4, by + bob - 1);
+    ctx.lineTo(bx + 6, by + bob);
+    ctx.lineTo(bx + 4, by + bob + 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(70,50,30,0.6)';
+    ctx.beginPath();
+    ctx.arc(bx + 1, by + 1 + bob, 0.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 export function drawHeatHaze(ctx, w, h, t) {
