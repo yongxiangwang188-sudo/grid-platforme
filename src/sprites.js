@@ -188,6 +188,27 @@ export function drawDunes3D(ctx, w, h, t) {
   drawSandDune(ctx, w, h, h * 0.88, 30, '#bd9050', '#8a5c24', t, 4.5);
 }
 
+export function drawDeadTrees(ctx, w, h, base, t) {
+  ctx.strokeStyle = 'rgba(90,60,35,0.6)';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const tx = ((t * 3 + i * 200) % (w + 80)) - 40;
+    const s = 0.7 + (i % 3) * 0.3;
+    ctx.lineWidth = 4 * s;
+    ctx.beginPath();
+    ctx.moveTo(tx, base);
+    ctx.lineTo(tx + 4 * s, base - 24 * s);
+    ctx.stroke();
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(tx + 2 * s, base - 14 * s);
+    ctx.lineTo(tx - 8 * s, base - 20 * s);
+    ctx.moveTo(tx + 4 * s, base - 18 * s);
+    ctx.lineTo(tx + 12 * s, base - 24 * s);
+    ctx.stroke();
+  }
+}
+
 export function drawHeatHaze(ctx, w, h, t) {
   for (let i = 0; i < 6; i++) {
     const y = h * 0.5 + i * h * 0.05;
@@ -402,6 +423,42 @@ export function drawGrassBackground(ctx, w, h, t) {
     ctx.ellipse(bx, by, 18 + i * 4, 3, 0, 0, Math.PI * 2);
     ctx.fill();
   }
+  for (let i = 0; i < 4; i++) {
+    const bx = ((t * 40 + i * 160) % (w + 40)) - 20;
+    const by = h * 0.45 + Math.sin(t * 2 + i) * 10 + (i % 2) * 30;
+    const flap = Math.sin(t * 12 + i) * 3;
+    ctx.fillStyle = ['#f080c0', '#f0c050', '#80c0f0', '#c080f0'][i];
+    ctx.beginPath();
+    ctx.ellipse(bx - 3, by, 3, 2, flap, 0, Math.PI * 2);
+    ctx.ellipse(bx + 3, by, 3, 2, -flap, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#5a3a20';
+    ctx.fillRect(bx - 1, by - 2, 2, 4);
+  }
+  ctx.fillStyle = '#e8d8c0';
+  ctx.fillRect(w * 0.72, h * 0.5, 34, 26);
+  ctx.fillStyle = '#c0603a';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.72 - 4, h * 0.5);
+  ctx.lineTo(w * 0.72 + 17, h * 0.4);
+  ctx.lineTo(w * 0.72 + 38, h * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7a4a2a';
+  ctx.fillRect(w * 0.72 + 13, h * 0.56, 8, 20);
+  ctx.fillStyle = '#c89050';
+  ctx.beginPath();
+  ctx.arc(w * 0.72 + 17, h * 0.5, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a5a30';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 4; i++) {
+    const a = t * 2 + i * Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.72 + 17, h * 0.5);
+    ctx.lineTo(w * 0.72 + 17 + Math.cos(a) * 14, h * 0.5 + Math.sin(a) * 14);
+    ctx.stroke();
+  }
 }
 
 export function drawFireBackground(ctx, w, h, t) {
@@ -459,6 +516,32 @@ export function drawFireBackground(ctx, w, h, t) {
       if (x === 0) ctx.moveTo(lx + x, yy); else ctx.lineTo(lx + x, yy);
     }
     ctx.stroke();
+  }
+  ctx.strokeStyle = '#2a1a10';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 5; i++) {
+    const tx = (i * 130 + 40) % w;
+    const ty = h * 0.62 + (i % 2) * 10;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(tx + 16, ty - 26 - (i % 3) * 8);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(90,50,30,0.7)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tx + 8, ty - 14);
+    ctx.lineTo(tx + 20, ty - 20);
+    ctx.stroke();
+    ctx.strokeStyle = '#2a1a10';
+    ctx.lineWidth = 4;
+  }
+  ctx.fillStyle = 'rgba(255,80,20,0.6)';
+  for (let i = 0; i < 6; i++) {
+    const ex = (i * 97 + t * 15) % w;
+    const ey = h * 0.72 + (i % 3) * 10;
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, 8, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
@@ -563,6 +646,36 @@ export function drawIceBackground(ctx, w, h, t) {
     ctx.closePath();
     ctx.fill();
   }
+  for (let i = 0; i < 5; i++) {
+    const tx = (i * 90 + 30) % w;
+    const ty = h * 0.68 + (i % 2) * 8;
+    const s = 0.8 + (i % 3) * 0.4;
+    ctx.fillStyle = '#1a5a30';
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(tx + 10 * s, ty - 28 * s);
+    ctx.lineTo(tx + 20 * s, ty);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.beginPath();
+    ctx.moveTo(tx + 10 * s, ty - 28 * s);
+    ctx.lineTo(tx + 15 * s, ty - 10 * s);
+    ctx.lineTo(tx + 5 * s, ty - 12 * s);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(200,230,255,0.5)';
+  for (let i = 0; i < 8; i++) {
+    const ix = (i * 110 + 20) % w;
+    const iy = h * 0.66 + (i % 3) * 8;
+    ctx.beginPath();
+    ctx.moveTo(ix, iy);
+    ctx.lineTo(ix + 3, iy - 12 - (i % 2) * 6);
+    ctx.lineTo(ix + 6, iy);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 export function drawOceanBackground(ctx, w, h, t) {
@@ -625,6 +738,48 @@ export function drawOceanBackground(ctx, w, h, t) {
     ctx.quadraticCurveTo(bx + 5, by + 4, bx, by);
     ctx.stroke();
   }
+  const sx = ((t * 12) % (w + 160)) - 80;
+  const sy = h * 0.66;
+  ctx.fillStyle = '#7a4a2a';
+  ctx.beginPath();
+  ctx.moveTo(sx, sy);
+  ctx.lineTo(sx + 40, sy);
+  ctx.lineTo(sx + 34, sy + 8);
+  ctx.lineTo(sx + 6, sy + 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#e8e0d0';
+  ctx.beginPath();
+  ctx.moveTo(sx + 20, sy - 30);
+  ctx.lineTo(sx + 20, sy);
+  ctx.lineTo(sx + 26, sy - 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f0e8d8';
+  ctx.beginPath();
+  ctx.moveTo(sx + 6, sy - 6);
+  ctx.lineTo(sx + 20, sy - 20);
+  ctx.lineTo(sx + 34, sy - 6);
+  ctx.closePath();
+  ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    const dx = ((t * 25 + i * 220) % (w + 100)) - 50;
+    const dy = h * 0.7 + Math.sin(t * 3 + i) * 8;
+    ctx.fillStyle = '#3a7ab0';
+    ctx.beginPath();
+    ctx.arc(dx, dy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(dx + 4, dy);
+    ctx.lineTo(dx + 10, dy - 5);
+    ctx.lineTo(dx + 10, dy + 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.arc(dx - 2, dy - 2, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 export function drawThemeBackground(ctx, w, h, t, theme) {
@@ -637,6 +792,7 @@ export function drawThemeBackground(ctx, w, h, t, theme) {
   drawPyramids(ctx, w, h, h * 0.58, 'rgba(200,145,85,0.5)', t);
   drawRocks(ctx, w, h, h * 0.66, 'rgba(175,122,65,0.55)', t);
   drawCacti(ctx, w, h, h * 0.7, 'rgba(155,108,58,0.6)', t);
+  drawDeadTrees(ctx, w, h, h * 0.72, t);
   drawDunes3D(ctx, w, h, t);
   drawHeatHaze(ctx, w, h, t);
   drawDust(ctx, w, h, t);
