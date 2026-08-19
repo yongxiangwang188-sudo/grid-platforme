@@ -345,37 +345,95 @@ export function drawDeadTrees(ctx, w, h, base, t) {
 
 export function drawCamels(ctx, w, h, base, t) {
   for (let i = 0; i < 2; i++) {
-    const cx = ((t * 6 + i * 300) % (w + 160)) - 80;
-    const s = 0.8 + i * 0.2;
-    const y = base - 18 * s;
-    ctx.strokeStyle = '#8a5a30';
+    const cx = ((t * 6 + i * 300) % (w + 180)) - 90;
+    const s = 1 + i * 0.25;
+    const y = base - 20 * s;
+    const walk = Math.sin(t * 8 + i * 2);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.beginPath();
+    ctx.ellipse(cx, y + 18 * s, 26 * s, 4 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const bodyG = ctx.createLinearGradient(0, y - 26 * s, 0, y);
+    bodyG.addColorStop(0, '#e0b878');
+    bodyG.addColorStop(0.5, '#c89a58');
+    bodyG.addColorStop(1, '#a87a3c');
+    ctx.fillStyle = bodyG;
+    ctx.beginPath();
+    ctx.moveTo(cx - 24 * s, y);
+    ctx.quadraticCurveTo(cx - 22 * s, y - 18 * s, cx - 12 * s, y - 22 * s);
+    ctx.quadraticCurveTo(cx - 6 * s, y - 30 * s, cx - 2 * s, y - 18 * s);
+    ctx.quadraticCurveTo(cx + 4 * s, y - 28 * s, cx + 10 * s, y - 16 * s);
+    ctx.quadraticCurveTo(cx + 18 * s, y - 22 * s, cx + 24 * s, y - 12 * s);
+    ctx.quadraticCurveTo(cx + 26 * s, y - 4 * s, cx + 24 * s, y);
+    ctx.lineTo(cx - 24 * s, y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,235,200,0.3)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 10 * s, y - 20 * s);
+    ctx.quadraticCurveTo(cx - 4 * s, y - 26 * s, cx - 2 * s, y - 18 * s);
+    ctx.quadraticCurveTo(cx + 4 * s, y - 24 * s, cx + 10 * s, y - 14 * s);
+    ctx.lineTo(cx + 2 * s, y - 12 * s);
+    ctx.quadraticCurveTo(cx - 6 * s, y - 16 * s, cx - 10 * s, y - 16 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#7a5a30';
     ctx.lineCap = 'round';
     ctx.lineWidth = 3 * s;
     for (let j = 0; j < 2; j++) {
       const lx = cx - 14 * s + j * 28 * s;
+      const swing = walk * 4 * s;
+      const knee = (j === 0 ? 1 : -1) * swing;
       ctx.beginPath();
       ctx.moveTo(lx, y);
-      ctx.lineTo(lx, y + 18 * s);
+      ctx.lineTo(lx + knee * 0.3, y + 10 * s);
+      ctx.lineTo(lx + knee, y + 20 * s);
       ctx.stroke();
+      ctx.fillStyle = '#6e4a20';
+      ctx.beginPath();
+      ctx.ellipse(lx + knee, y + 20 * s, 3.5 * s, 2 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
-    ctx.fillStyle = '#c89650';
+
+    ctx.strokeStyle = '#b08040';
+    ctx.lineWidth = 4 * s;
     ctx.beginPath();
-    ctx.moveTo(cx - 20 * s, y - 14 * s);
-    ctx.quadraticCurveTo(cx - 8 * s, y - 26 * s, cx + 2 * s, y - 12 * s);
-    ctx.quadraticCurveTo(cx + 10 * s, y - 24 * s, cx + 20 * s, y - 12 * s);
-    ctx.lineTo(cx + 20 * s, y);
-    ctx.lineTo(cx - 20 * s, y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#8a5a30';
-    ctx.lineWidth = 3 * s;
-    ctx.beginPath();
-    ctx.moveTo(cx + 18 * s, y - 10 * s);
-    ctx.quadraticCurveTo(cx + 30 * s, y - 12 * s, cx + 34 * s, y - 16 * s);
+    ctx.moveTo(cx + 22 * s, y - 8 * s);
+    ctx.quadraticCurveTo(cx + 34 * s, y - 10 * s, cx + 40 * s, y - 18 * s);
+    ctx.quadraticCurveTo(cx + 44 * s, y - 22 * s, cx + 44 * s, y - 26 * s);
     ctx.stroke();
+    ctx.fillStyle = '#c89a58';
+    ctx.beginPath();
+    ctx.ellipse(cx + 43 * s, y - 27 * s, 5 * s, 3.5 * s, -0.3, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#7a4a20';
     ctx.beginPath();
-    ctx.arc(cx + 34 * s, y - 18 * s, 4 * s, 0, Math.PI * 2);
+    ctx.ellipse(cx + 41 * s, y - 31 * s, 1.5 * s, 2.5 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#7a5a30';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx + 44 * s, y - 24 * s);
+    ctx.lineTo(cx + 48 * s, y - 25 * s);
+    ctx.stroke();
+    ctx.fillStyle = '#4e3a20';
+    ctx.beginPath();
+    ctx.arc(cx + 48 * s, y - 25 * s, 1.5 * s, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#8a6a3c';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(cx - 22 * s, y - 6 * s);
+    ctx.quadraticCurveTo(cx - 30 * s, y - 4 * s + walk * 2 * s, cx - 32 * s, y + 2 * s);
+    ctx.stroke();
+    ctx.fillStyle = '#5a3c20';
+    ctx.beginPath();
+    ctx.arc(cx - 32 * s, y + 2 * s, 1.8 * s, 0, Math.PI * 2);
     ctx.fill();
   }
 }
