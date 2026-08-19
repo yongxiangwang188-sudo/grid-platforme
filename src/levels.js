@@ -7,6 +7,7 @@ const G = 10 * TILE;
 export const LEVELS = [
   {
     name: '第 1 关 · 出发',
+    theme: 'desert',
     timeLimit: 60,
     grid: [
       '........................................',
@@ -37,6 +38,7 @@ export const LEVELS = [
   },
   {
     name: '第 2 关 · 高台',
+    theme: 'grass',
     timeLimit: 55,
     grid: [
       '........................................',
@@ -75,6 +77,7 @@ export const LEVELS = [
   },
   {
     name: '第 3 关 · 浮台',
+    theme: 'fire',
     timeLimit: 50,
     grid: [
       '........................................',
@@ -114,6 +117,7 @@ export const LEVELS = [
   },
   {
     name: '第 4 关 · 弹跳',
+    theme: 'ice',
     timeLimit: 45,
     grid: [
       '........................................',
@@ -156,6 +160,7 @@ export const LEVELS = [
   },
   {
     name: '第 5 关 · 终局',
+    theme: 'ocean',
     timeLimit: 40,
     grid: [
       '........................................',

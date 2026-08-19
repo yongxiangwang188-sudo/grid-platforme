@@ -1,7 +1,7 @@
 import { TILE, GEYSER_CYCLE } from './constants.js';
 import { CELL } from './level.js';
 import {
-  drawSky, drawSandDune, drawMountains, drawCacti, drawDust, drawPyramids, drawRocks,
+  drawThemeBackground,
   drawBlock, drawCoin, drawHeart,
   drawPowerup, drawSpike, drawEnemy, drawPlayer, drawGate,
   drawBouncePad, drawTrampoline, drawPlatform, drawPortal,
@@ -22,13 +22,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = null) {
-  drawSky(ctx, canvasW, canvasH, t);
-  drawMountains(ctx, canvasW, canvasH, canvasH * 0.55, 'rgba(214,160,105,0.35)', t);
-  drawPyramids(ctx, canvasW, canvasH, canvasH * 0.62, 'rgba(196,140,80,0.45)', t);
-  drawRocks(ctx, canvasW, canvasH, canvasH * 0.7, 'rgba(170,118,62,0.5)', t);
-  drawCacti(ctx, canvasW, canvasH, canvasH * 0.72, 'rgba(150,104,56,0.55)', t);
-  drawSandDune(ctx, canvasW, canvasH, canvasH * 0.76, 10, 'rgba(168,112,58,0.6)', t);
-  drawDust(ctx, canvasW, canvasH, t);
+  drawThemeBackground(ctx, canvasW, canvasH, t, game.level.theme);
 
   const { level, player } = game;
 

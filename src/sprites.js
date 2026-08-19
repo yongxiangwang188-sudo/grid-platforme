@@ -148,6 +148,206 @@ export function drawSandDune(ctx, w, h, base, amp, color, t) {
   ctx.fill();
 }
 
+function skyGradient(ctx, w, h, stops) {
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  for (const [p, c] of stops) g.addColorStop(p, c);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
+function sun(ctx, x, y, r, t) {
+  const glow = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.6);
+  glow.addColorStop(0, 'rgba(255,250,220,0.9)');
+  glow.addColorStop(0.4, 'rgba(255,240,180,0.35)');
+  glow.addColorStop(1, 'rgba(255,240,180,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff6d8';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function clouds(ctx, w, h, t, color = '255,255,255', n = 4) {
+  const cloud = (cx, cy, s, a) => {
+    ctx.fillStyle = `rgba(${color},${a})`;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 16 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 18 * s, cy - 6 * s, 13 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 34 * s, cy, 15 * s, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  for (let i = 0; i < n; i++) {
+    const cx = ((t * (6 + i * 2) + i * 160) % (w + 120)) - 60;
+    const cy = h * 0.1 + (i % 3) * h * 0.09;
+    const s = 0.5 + (i % 3) * 0.25;
+    const a = 0.35 + (i % 4) * 0.12;
+    cloud(cx, cy, s, a);
+  }
+}
+
+function hills(ctx, w, h, base, amp, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 16) {
+    ctx.lineTo(x, base - Math.abs(Math.sin(x * 0.01)) * amp);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+}
+
+export function drawGrassBackground(ctx, w, h, t) {
+  skyGradient(ctx, w, h, [[0, '#a8d8f0'], [0.5, '#cfe8f7'], [1, '#d8f0d0']]);
+  sun(ctx, w * 0.85, h * 0.2, 26, t);
+  clouds(ctx, w, h, t);
+  hills(ctx, w, h, h * 0.55, 40, 'rgba(120,180,90,0.55)');
+  hills(ctx, w, h, h * 0.66, 30, 'rgba(90,150,70,0.6)');
+  ctx.fillStyle = 'rgba(70,120,55,0.65)';
+  for (let i = 0; i < 8; i++) {
+    const x = ((t * 4 + i * 90) % (w + 60)) - 30;
+    const y = h * 0.7 + (i % 3) * 6;
+    const s = 0.8 + (i % 3) * 0.3;
+    ctx.fillRect(x, y - 20 * s, 6 * s, 20 * s);
+    ctx.beginPath();
+    ctx.arc(x + 3 * s, y - 20 * s, 10 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawFireBackground(ctx, w, h, t) {
+  skyGradient(ctx, w, h, [[0, '#3a0a0a'], [0.4, '#7a1a0a'], [0.8, '#c84a1a'], [1, '#e8741a']]);
+  ctx.fillStyle = '#2a0606';
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 12) {
+    ctx.lineTo(x, h * 0.55 - Math.abs(Math.sin(x * 0.012 + 2)) * 70);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(200,60,20,0.5)';
+  ctx.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const vx = w * (0.15 + i * 0.35);
+    ctx.moveTo(vx, h * 0.5);
+    ctx.lineTo(vx + 26, h * 0.24 - i * 8);
+    ctx.lineTo(vx + 52, h * 0.5);
+  }
+  ctx.closePath();
+  ctx.fill();
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 61 + t * 30) % w;
+    const y = h * 0.6 + ((i * 37 + t * 60) % (h * 0.35));
+    const a = 0.3 + (i % 5) * 0.08;
+    ctx.fillStyle = `rgba(255,${140 + (i % 4) * 20},40,${a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawIceBackground(ctx, w, h, t) {
+  skyGradient(ctx, w, h, [[0, '#1a2a4a'], [0.5, '#4a6a9a'], [1, '#a8d0e8']]);
+  ctx.fillStyle = '#e8f4ff';
+  ctx.beginPath();
+  ctx.arc(w * 0.2, h * 0.2, 22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(220,240,255,0.8)';
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 10) {
+    ctx.lineTo(x, h * 0.58 - Math.abs(Math.sin(x * 0.015)) * 55);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(200,230,255,0.6)';
+  for (let i = 0; i < 5; i++) {
+    const ix = w * (0.1 + i * 0.2);
+    const s = 1 + (i % 3) * 0.4;
+    ctx.beginPath();
+    ctx.moveTo(ix, h * 0.52);
+    ctx.lineTo(ix + 26 * s, h * 0.2 - (i % 2) * 20);
+    ctx.lineTo(ix + 52 * s, h * 0.52);
+    ctx.closePath();
+    ctx.fill();
+  }
+  for (let i = 0; i < 30; i++) {
+    const x = (i * 83 + t * 12) % w;
+    const y = (i * 47 + t * 35) % h;
+    const a = 0.4 + (i % 4) * 0.1;
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawOceanBackground(ctx, w, h, t) {
+  skyGradient(ctx, w, h, [[0, '#2a7ad0'], [0.5, '#6ab0e8'], [1, '#a8d8f0']]);
+  sun(ctx, w * 0.85, h * 0.18, 24, t);
+  clouds(ctx, w, h, t, '255,255,255', 3);
+  ctx.fillStyle = '#1a5a9a';
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+  for (let i = 0; i < 4; i++) {
+    const wy = h * 0.62 + i * 10;
+    const phase = t * (1.5 + i * 0.4);
+    ctx.fillStyle = `rgba(255,255,255,${0.25 - i * 0.05})`;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 10) {
+      const yy = wy + Math.sin(x * 0.03 + phase + i) * 5;
+      if (x === 0) ctx.moveTo(x, yy);
+      else ctx.lineTo(x, yy);
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = '#f0d8a0';
+  ctx.beginPath();
+  ctx.ellipse(w * 0.2, h * 0.58, 60, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#8a6b3f';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.2 - 14, h * 0.56);
+  ctx.lineTo(w * 0.2 + 2, h * 0.36);
+  ctx.lineTo(w * 0.2 + 16, h * 0.56);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 2; i++) {
+    const bx = ((t * 30 + i * 200) % (w + 80)) - 40;
+    const by = h * 0.1 + i * 16;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(bx - 5, by - 4, bx - 10, by);
+    ctx.quadraticCurveTo(bx - 5, by + 4, bx, by);
+    ctx.quadraticCurveTo(bx + 5, by - 4, bx + 10, by);
+    ctx.quadraticCurveTo(bx + 5, by + 4, bx, by);
+    ctx.stroke();
+  }
+}
+
+export function drawThemeBackground(ctx, w, h, t, theme) {
+  if (theme === 'grass') { drawGrassBackground(ctx, w, h, t); return; }
+  if (theme === 'fire') { drawFireBackground(ctx, w, h, t); return; }
+  if (theme === 'ice') { drawIceBackground(ctx, w, h, t); return; }
+  if (theme === 'ocean') { drawOceanBackground(ctx, w, h, t); return; }
+  drawSky(ctx, w, h, t);
+  drawMountains(ctx, w, h, h * 0.55, 'rgba(214,160,105,0.35)', t);
+  drawPyramids(ctx, w, h, h * 0.62, 'rgba(196,140,80,0.45)', t);
+  drawRocks(ctx, w, h, h * 0.7, 'rgba(170,118,62,0.5)', t);
+  drawCacti(ctx, w, h, h * 0.72, 'rgba(150,104,56,0.55)', t);
+  drawSandDune(ctx, w, h, h * 0.76, 10, 'rgba(168,112,58,0.6)', t);
+  drawDust(ctx, w, h, t);
+}
+
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
