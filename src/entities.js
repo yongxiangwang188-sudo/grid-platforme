@@ -7,6 +7,14 @@ export function stepEnemy(e, dt) {
     if (e.x + e.w >= e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
     return;
   }
+  if (e.type === 'turtle' && e.shell) {
+    if (e.kicked) {
+      e.x += e.vx * dt;
+      if (e.x <= e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+      if (e.x + e.w >= e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
+    }
+    return;
+  }
   e.x += e.vx * dt;
   if (e.x <= e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
   if (e.x + e.w >= e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }

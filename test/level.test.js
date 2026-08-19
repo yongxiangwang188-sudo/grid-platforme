@@ -29,7 +29,7 @@ test('定位出生点与出口', () => {
 });
 
 test('未知字符抛错', () => {
-  assert.throws(() => parseLevel({ grid: ['?'], enemies: [], spikes: [] }));
+  assert.throws(() => parseLevel({ grid: ['@'], enemies: [], spikes: [] }));
 });
 
 test('enemies 保留原始坐标与巡逻范围', () => {

@@ -29,6 +29,7 @@ export function createGame(level, opts = {}) {
     shield: false,
     flickerClock: 0,
     portalCooldown: 0,
+    pipeCooldown: 0,
     crumbleTimers: new Map(),
   };
 }
@@ -95,6 +96,40 @@ function applyPlatformCarry(game) {
       player.x += p.dx;
       player.y += p.dy;
       if (player.vy > 0) { player.vy = 0; player.onGround = true; }
+    }
+  }
+}
+
+function handleHeadbonks(game, events) {
+  const { level } = game;
+  for (const ev of events) {
+    if (ev.type !== 'headbonk') continue;
+    const { c, r } = ev;
+    const cell = level.grid[r][c];
+    const x = c * TILE + TILE / 2;
+    const y = r * TILE;
+    if (cell === CELL.QUESTION) {
+      const lootPool = [CELL.COIN, CELL.COIN, CELL.HEART, CELL.SHIELD, CELL.SHOE, CELL.INVINCIBLE, CELL.BIG];
+      const loot = lootPool[Math.floor(Math.random() * lootPool.length)];
+      level.grid[r][c] = CELL.USED;
+      game.score += COIN_SCORE;
+      events.push({ type: 'headbonk', c, r, cell, used: true });
+      events.push({ type: 'coin', x, y });
+      if (loot !== CELL.COIN && r - 1 >= 0) {
+        if (level.grid[r - 1][c] === CELL.EMPTY) level.grid[r - 1][c] = loot;
+      }
+    } else if (cell === CELL.BRICK) {
+      level.grid[r][c] = CELL.EMPTY;
+      game.score += COIN_SCORE;
+      events.push({ type: 'brickbreak', x, y });
+    } else if (cell === CELL.COINBRICK) {
+      game.score += COIN_SCORE;
+      game.coins += 1;
+      events.push({ type: 'coin', x, y });
+    } else if (cell === CELL.HIDDEN) {
+      level.grid[r][c] = CELL.SOLID;
+      game.score += COIN_SCORE;
+      events.push({ type: 'coin', x, y });
     }
   }
 }
@@ -208,6 +243,33 @@ function handlePortals(game, dt, events) {
   }
 }
 
+function handlePipes(game, input, events) {
+  const { player, level } = game;
+  if (game.pipeCooldown > 0) {
+    game.pipeCooldown -= 1 / 60;
+    return;
+  }
+  if (!input.down) return;
+  for (const p of level.pipes) {
+    const a = { x: p.ax, y: p.ay, w: p.w, h: p.h };
+    const b = { x: p.bx, y: p.by, w: p.w, h: p.h };
+    if (rectsOverlap(player, a)) {
+      player.x = p.bx;
+      player.y = p.by;
+      game.pipeCooldown = 0.6;
+      events.push({ type: 'portal', x: p.bx + p.w / 2, y: p.by + p.h / 2 });
+      return;
+    }
+    if (rectsOverlap(player, b)) {
+      player.x = p.ax;
+      player.y = p.ay;
+      game.pipeCooldown = 0.6;
+      events.push({ type: 'portal', x: p.ax + p.w / 2, y: p.ay + p.h / 2 });
+      return;
+    }
+  }
+}
+
 function reviveInPlace(game) {
   const p = game.player;
   const safe = p.lastSafe ?? { x: game.level.spawn.x, y: game.level.spawn.y };
@@ -279,7 +341,7 @@ function resetLevel(game) {
   game.geyserClock = 0;
   game.crumbleTimers.clear();
   game.level.grid = game.level.initialGrid.map((row) => row.slice());
-  for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; e.t = 0; e.y = e.baseY; }
+  for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; e.t = 0; e.y = e.baseY; e.shell = false; e.kicked = false; }
   for (const s of game.level.spikes) { s.y = s.startY; s.vy = s.startVy; }
   for (const p of game.level.platforms) resetPlatform(p);
   for (const p of game.level.pendulums) resetPendulum(p);
@@ -326,6 +388,7 @@ export function stepGame(game, input, dt) {
   }
 
   applyPlatformCarry(game);
+  handleHeadbonks(game, events);
   handleBouncePads(game, events);
   handleFans(game, events);
   handleBoosts(game, events);
@@ -362,14 +425,42 @@ export function stepGame(game, input, dt) {
     } else if (game.invincible > 0) {
       // 无敌免疫怪物，无事发生
     } else if (player.vy > 0 && player.y + player.h - e.y < TILE * 0.5) {
-      e.dead = true;
-      player.vy = -STOMP_BOUNCE;
-      game.score += COIN_SCORE;
-      dropLoot(game, e);
-      events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 });
+      if (e.type === 'turtle') {
+        if (e.shell) {
+          e.kicked = true;
+          e.vx = (player.x < e.x ? 1 : -1) * 240;
+          player.vy = -STOMP_BOUNCE;
+          events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 });
+        } else {
+          e.shell = true;
+          e.vx = 0;
+          player.vy = -STOMP_BOUNCE;
+          game.score += COIN_SCORE;
+          events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 });
+        }
+      } else {
+        e.dead = true;
+        player.vy = -STOMP_BOUNCE;
+        game.score += COIN_SCORE;
+        dropLoot(game, e);
+        events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 });
+      }
     } else {
       damage(game);
       events.push({ type: 'damage' });
+    }
+  }
+
+  for (const shell of level.enemies) {
+    if (shell.dead || shell.type !== 'turtle' || !shell.shell || !shell.kicked) continue;
+    for (const e of level.enemies) {
+      if (e.dead || e === shell) continue;
+      if (rectsOverlap(shell, e)) {
+        e.dead = true;
+        game.score += COIN_SCORE;
+        dropLoot(game, e);
+        events.push({ type: 'kill', x: e.x + e.w / 2, y: e.y + e.h / 2 });
+      }
     }
   }
 
@@ -396,6 +487,7 @@ export function stepGame(game, input, dt) {
   collect(game, events);
 
   handlePortals(game, dt, events);
+  handlePipes(game, input, events);
 
   const exitRect = { x: level.exit.x, y: level.exit.y, w: TILE, h: TILE };
   if (rectsOverlap(player, exitRect)) {

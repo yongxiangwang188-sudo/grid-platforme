@@ -5,7 +5,9 @@ import {
 import { CELL } from './level.js';
 
 export function isSolid(cell) {
-  return cell === CELL.SOLID || cell === CELL.CRUMBLE || cell === CELL.ICE || cell === CELL.FLICKER || cell === CELL.ROLLER;
+  return cell === CELL.SOLID || cell === CELL.CRUMBLE || cell === CELL.ICE || cell === CELL.FLICKER || cell === CELL.ROLLER
+    || cell === CELL.QUESTION || cell === CELL.BRICK || cell === CELL.COINBRICK || cell === CELL.HIDDEN
+    || cell === CELL.PIPE || cell === CELL.USED;
 }
 
 export function createPlayer(x, y) {
@@ -93,6 +95,10 @@ export function stepPlayer(p, input, dt, level) {
     } else if (p.vy < 0) {
       p.y = (r + 1) * TILE;
       p.vy = 0;
+      const cell = level.grid[r][c];
+      if (cell === CELL.QUESTION || cell === CELL.BRICK || cell === CELL.COINBRICK || cell === CELL.HIDDEN) {
+        events.push({ type: 'headbonk', c, r, cell });
+      }
     }
   }
 

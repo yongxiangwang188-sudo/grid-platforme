@@ -8,6 +8,7 @@ import {
   drawShoe, drawFan, drawBoost, drawIce, drawFlicker,
   drawShieldIcon, drawMagnetIcon, drawDashIcon, drawPendulum,
   drawRoller, drawGeyser,
+  drawQuestionBlock, drawUsedBlock, drawBrick, drawCoinBrick, drawHiddenBlock, drawPipe,
 } from './sprites.js';
 import { drawParticles } from './particles.js';
 
@@ -68,6 +69,18 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
       } else if (cell === CELL.GEYSER) {
         const erupting = ((game.geyserClock ?? 0) % GEYSER_CYCLE) < GEYSER_CYCLE * 0.6;
         drawGeyser(ctx, x, y, TILE, t, erupting);
+      } else if (cell === CELL.QUESTION) {
+        drawQuestionBlock(ctx, x, y, TILE, t);
+      } else if (cell === CELL.USED) {
+        drawUsedBlock(ctx, x, y, TILE);
+      } else if (cell === CELL.BRICK) {
+        drawBrick(ctx, x, y, TILE);
+      } else if (cell === CELL.COINBRICK) {
+        drawCoinBrick(ctx, x, y, TILE, t);
+      } else if (cell === CELL.HIDDEN) {
+        drawHiddenBlock(ctx, x, y, TILE, t);
+      } else if (cell === CELL.PIPE) {
+        drawPipe(ctx, x, y, TILE, TILE);
       }
     }
   }
@@ -81,6 +94,11 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
     drawPortal(ctx, pt.bx - camX, pt.by, TILE, t, '#f65ca8');
   }
 
+  for (const p of level.pipes) {
+    drawPipe(ctx, p.ax - camX, p.ay, p.w, p.h);
+    drawPipe(ctx, p.bx - camX, p.by, p.w, p.h);
+  }
+
   for (const p of level.pendulums) {
     drawPendulum(ctx, p.x - camX, p.y, p.w, p.h, t, p.cx - camX, p.cy);
   }
@@ -91,7 +109,7 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
 
   for (const e of level.enemies) {
     if (e.dead) continue;
-    drawEnemy(ctx, e.x - camX, e.y, e.w, e.h, t, e.type, game.level.theme);
+    drawEnemy(ctx, e.x - camX, e.y, e.w, e.h, t, e.type, game.level.theme, { shell: e.shell, kicked: e.kicked });
   }
 
   const big = game.big > 0;

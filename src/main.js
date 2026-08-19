@@ -77,6 +77,8 @@ function spawnEffects(events) {
       burst(particles, ev.x, ev.y, { count: 4, speed: 60, life: 0.4, size: 2, gravity: -200, colors: ['#cde', '#ffffff'] });
     } else if (ev.type === 'geyser') {
       burst(particles, ev.x, ev.y, { count: 6, speed: 80, life: 0.5, size: 3, gravity: -300, colors: ['#d6a05a', '#f0c882', '#ffffff'] });
+    } else if (ev.type === 'brickbreak') {
+      burst(particles, ev.x, ev.y, { count: 14, speed: 160, life: 0.6, size: 5, gravity: 400, colors: ['#c07030', '#a05020', '#8a4a20'] });
     }
   }
 }

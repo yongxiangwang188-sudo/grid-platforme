@@ -22,6 +22,12 @@ export const CELL = {
   DASH: 18,
   GEYSER: 19,
   ROLLER: 20,
+  QUESTION: 21,
+  BRICK: 22,
+  COINBRICK: 23,
+  HIDDEN: 24,
+  PIPE: 25,
+  USED: 26,
 };
 
 const CHAR_MAP = {
@@ -46,6 +52,11 @@ const CHAR_MAP = {
   'Z': CELL.DASH,
   'G': CELL.GEYSER,
   'R': CELL.ROLLER,
+  '?': CELL.QUESTION,
+  'X': CELL.BRICK,
+  '$': CELL.COINBRICK,
+  '_': CELL.HIDDEN,
+  '|': CELL.PIPE,
 };
 
 export function charFor(cell) {
@@ -81,6 +92,8 @@ export function parseLevel(def) {
     startX: e.startX ?? e.x,
     startVx: e.startVx ?? e.vx,
     dead: false,
+    shell: false,
+    kicked: false,
   }));
   const spikes = (def.spikes ?? []).map((s) => ({ ...s, startY: s.startY ?? s.y, startVy: s.startVy ?? s.vy }));
   const platforms = (def.platforms ?? []).map((p) => ({
@@ -102,10 +115,14 @@ export function parseLevel(def) {
     angle: p.startAngle ?? 0, speed: p.speed ?? 1.5,
     startAngle: p.startAngle ?? 0,
   }));
+  const pipes = (def.pipes ?? []).map((p) => ({
+    ax: p.ax, ay: p.ay, bx: p.bx, by: p.by,
+    w: p.w ?? TILE, h: p.h ?? TILE * 2,
+  }));
   return {
     grid,
     initialGrid: grid.map((row) => row.slice()),
-    width, height, spawn, exit, enemies, spikes, platforms, portals, pendulums,
+    width, height, spawn, exit, enemies, spikes, platforms, portals, pendulums, pipes,
     theme: def.theme ?? 'desert',
   };
 }

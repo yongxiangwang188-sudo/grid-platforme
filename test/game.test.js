@@ -403,6 +403,49 @@ test('踩普通怪不爆道具', () => {
   assert.equal(g.level.grid[r][c], CELL.EMPTY);
 });
 
+test('顶问号砖变灰并加分', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[1][2] = CELL.QUESTION;
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.player.vy = -200;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.grid[1][2], CELL.USED);
+  assert.ok(g.score > 0);
+});
+
+test('顶碎砖块', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[1][2] = CELL.BRICK;
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.player.vy = -200;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.grid[1][2], CELL.EMPTY);
+});
+
+test('顶隐藏砖现形', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[1][2] = CELL.HIDDEN;
+  g.player.x = 2 * TILE;
+  g.player.y = 2 * TILE - PLAYER_H;
+  g.player.vy = -200;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.grid[1][2], CELL.SOLID);
+});
+
+test('踩龟壳怪变龟壳', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ type: 'turtle', x: 2 * TILE, y: 3 * TILE - TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 0, startX: 2 * TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - TILE - PLAYER_H + 4;
+  g.player.vy = 5;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.enemies[0].shell, true);
+  assert.equal(g.level.enemies[0].dead, false);
+});
+
 test('沙柱喷发时给玩家向上速度', () => {
   const g = createGame(makeLevel());
   g.level.grid[3][2] = CELL.GEYSER;
