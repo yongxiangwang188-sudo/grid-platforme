@@ -1,14 +1,28 @@
 export function drawSky(ctx, w, h, t) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, '#f7d9a0');
-  sky.addColorStop(0.5, '#eabf7a');
+  sky.addColorStop(0, '#f9e3b8');
+  sky.addColorStop(0.45, '#f0c98a');
   sky.addColorStop(1, '#d9a055');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = 'rgba(255,244,214,0.85)';
+  const sunX = w * 0.8, sunY = h * 0.22;
+  const glow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 90);
+  glow.addColorStop(0, 'rgba(255,250,220,0.9)');
+  glow.addColorStop(0.4, 'rgba(255,240,180,0.35)');
+  glow.addColorStop(1, 'rgba(255,240,180,0)');
+  ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(w * 0.8, h * 0.22, 34, 0, Math.PI * 2);
+  ctx.arc(sunX, sunY, 90, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff6d8';
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,240,180,0.6)';
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
   ctx.fill();
 
   const cloud = (cx, cy, s, a) => {
@@ -20,7 +34,47 @@ export function drawSky(ctx, w, h, t) {
     ctx.fill();
   };
   cloud(60, h * 0.14, 1, 0.7);
-  cloud(280, h * 0.3, 0.7, 0.5);
+  cloud(200, h * 0.1, 0.6, 0.5);
+  cloud(320, h * 0.3, 0.8, 0.45);
+  cloud(500, h * 0.18, 0.55, 0.4);
+
+  ctx.strokeStyle = 'rgba(90,60,30,0.5)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i < 3; i++) {
+    const bx = ((t * 25 + i * 180) % (w + 80)) - 40;
+    const by = h * 0.12 + Math.sin(t * 2 + i) * 12 + i * 20;
+    const wing = Math.sin(t * 10 + i * 2) * 4;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(bx - 6, by - wing, bx - 12, by);
+    ctx.quadraticCurveTo(bx - 6, by + wing, bx, by);
+    ctx.quadraticCurveTo(bx + 6, by - wing, bx + 12, by);
+    ctx.quadraticCurveTo(bx + 6, by + wing, bx, by);
+    ctx.stroke();
+  }
+}
+
+export function drawPyramids(ctx, w, h, base, color, t) {
+  ctx.fillStyle = color;
+  const pyr = [
+    { x: 40, s: 1.0 }, { x: 160, s: 0.6 }, { x: 420, s: 0.9 }, { x: 540, s: 0.5 },
+  ];
+  for (const p of pyr) {
+    const x = (p.x + t * 2) % (w + 160) - 80;
+    const s = p.s;
+    ctx.beginPath();
+    ctx.moveTo(x, base);
+    ctx.lineTo(x + 40 * s, base - 52 * s);
+    ctx.lineTo(x + 80 * s, base);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + 40 * s, base - 52 * s);
+    ctx.lineTo(x + 80 * s, base);
+    ctx.lineTo(x + 40 * s, base);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 export function drawMountains(ctx, w, h, base, color, t) {
@@ -33,6 +87,25 @@ export function drawMountains(ctx, w, h, base, color, t) {
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
+}
+
+export function drawRocks(ctx, w, h, base, color, t) {
+  ctx.fillStyle = color;
+  const rocks = [
+    { x: 30, s: 1.0 }, { x: 250, s: 0.7 }, { x: 460, s: 0.9 }, { x: 600, s: 0.6 },
+  ];
+  for (const r of rocks) {
+    const x = (r.x + t * 4) % (w + 100) - 50;
+    const s = r.s;
+    ctx.beginPath();
+    ctx.moveTo(x, base);
+    ctx.lineTo(x + 14 * s, base - 22 * s);
+    ctx.lineTo(x + 30 * s, base - 10 * s);
+    ctx.lineTo(x + 44 * s, base - 20 * s);
+    ctx.lineTo(x + 58 * s, base);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 export function drawCacti(ctx, w, h, base, color, t) {
@@ -99,7 +172,18 @@ export function drawBlock(ctx, x, y, size, crumble, t) {
   ctx.fillRect(x, y + size - 3, size, 3);
   ctx.strokeStyle = 'rgba(0,0,0,0.15)';
   ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
-  if (crumble) {
+  if (!crumble) {
+    ctx.fillStyle = 'rgba(90,60,25,0.18)';
+    ctx.fillRect(x + 6, y + 10, 3, 3);
+    ctx.fillRect(x + size - 12, y + 16, 3, 3);
+    ctx.fillRect(x + 14, y + size - 10, 3, 3);
+    ctx.strokeStyle = 'rgba(120,85,40,0.25)';
+    ctx.beginPath();
+    ctx.moveTo(x + 3, y + 14);
+    ctx.lineTo(x + 10, y + 18);
+    ctx.lineTo(x + 6, y + 24);
+    ctx.stroke();
+  } else {
     ctx.strokeStyle = 'rgba(60,40,20,0.5)';
     ctx.beginPath();
     ctx.moveTo(x + 6, y + 6);

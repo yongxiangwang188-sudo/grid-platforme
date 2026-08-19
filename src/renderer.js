@@ -1,7 +1,7 @@
 import { TILE, GEYSER_CYCLE } from './constants.js';
 import { CELL } from './level.js';
 import {
-  drawSky, drawSandDune, drawMountains, drawCacti, drawDust,
+  drawSky, drawSandDune, drawMountains, drawCacti, drawDust, drawPyramids, drawRocks,
   drawBlock, drawCoin, drawHeart,
   drawPowerup, drawSpike, drawEnemy, drawPlayer, drawGate,
   drawBouncePad, drawTrampoline, drawPlatform, drawPortal,
@@ -11,11 +11,23 @@ import {
 } from './sprites.js';
 import { drawParticles } from './particles.js';
 
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = null) {
   drawSky(ctx, canvasW, canvasH, t);
-  drawMountains(ctx, canvasW, canvasH, canvasH * 0.58, 'rgba(196,140,80,0.4)', t);
-  drawCacti(ctx, canvasW, canvasH, canvasH * 0.68, 'rgba(160,110,60,0.5)', t);
-  drawSandDune(ctx, canvasW, canvasH, canvasH * 0.74, 10, 'rgba(168,112,58,0.6)', t);
+  drawMountains(ctx, canvasW, canvasH, canvasH * 0.55, 'rgba(214,160,105,0.35)', t);
+  drawPyramids(ctx, canvasW, canvasH, canvasH * 0.62, 'rgba(196,140,80,0.45)', t);
+  drawRocks(ctx, canvasW, canvasH, canvasH * 0.7, 'rgba(170,118,62,0.5)', t);
+  drawCacti(ctx, canvasW, canvasH, canvasH * 0.72, 'rgba(150,104,56,0.55)', t);
+  drawSandDune(ctx, canvasW, canvasH, canvasH * 0.76, 10, 'rgba(168,112,58,0.6)', t);
   drawDust(ctx, canvasW, canvasH, t);
 
   const { level, player } = game;
@@ -115,9 +127,31 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
 
   if (particles) drawParticles(ctx, particles, camX);
 
-  ctx.fillStyle = '#3a2412';
-  ctx.font = 'bold 16px monospace';
-  ctx.fillText(`命:${'♥'.repeat(Math.max(0, game.lives))}`, 8, 20);
-  ctx.fillText(`金币:${game.coins}  分:${game.score}`, 8, 38);
-  ctx.fillText(`时间:${Math.ceil(game.timeLeft)}s`, 8, 56);
+  ctx.fillStyle = 'rgba(40,25,10,0.55)';
+  roundRect(ctx, 4, 4, 150, 66, 8);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,220,150,0.3)';
+  ctx.lineWidth = 1;
+  roundRect(ctx, 4, 4, 150, 66, 8);
+  ctx.stroke();
+
+  ctx.fillStyle = '#e84a5f';
+  ctx.font = 'bold 15px monospace';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('♥', 12, 24);
+  ctx.fillStyle = '#f5e6c8';
+  ctx.fillText(`×${Math.max(0, game.lives)}`, 28, 24);
+  ctx.fillStyle = '#ffd24a';
+  ctx.beginPath();
+  ctx.arc(17, 42, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f5e6c8';
+  ctx.fillText(`×${game.coins}`, 28, 46);
+  ctx.fillStyle = '#ffd24a';
+  ctx.fillText(`分 ${game.score}`, 12, 62);
+
+  ctx.fillStyle = '#f5e6c8';
+  ctx.textAlign = 'right';
+  ctx.fillText(`⏱ ${Math.ceil(game.timeLeft)}s`, canvasW - 12, 24);
+  ctx.textAlign = 'left';
 }
