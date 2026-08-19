@@ -144,6 +144,19 @@ function handleBoosts(game, events) {
   }
 }
 
+function dropLoot(game, e) {
+  if (e.type !== 'runner') return;
+  const lootPool = [CELL.COIN, CELL.COIN, CELL.HEART, CELL.SHIELD, CELL.SHOE, CELL.MAGNET];
+  const loot = lootPool[Math.floor(Math.random() * lootPool.length)];
+  const c = Math.floor((e.x + e.w / 2) / TILE);
+  const r = Math.floor((e.y + e.h / 2) / TILE) - 1;
+  if (r >= 0 && r < game.level.height && c >= 0 && c < game.level.width) {
+    if (game.level.grid[r][c] === CELL.EMPTY) {
+      game.level.grid[r][c] = loot;
+    }
+  }
+}
+
 function handlePortals(game, dt, events) {
   const { player, level } = game;
   if (game.portalCooldown > 0) {
@@ -240,7 +253,7 @@ function resetLevel(game) {
   game.flickerClock = 0;
   game.crumbleTimers.clear();
   game.level.grid = game.level.initialGrid.map((row) => row.slice());
-  for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; }
+  for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; e.t = 0; e.y = e.baseY; }
   for (const s of game.level.spikes) { s.y = s.startY; s.vy = s.startVy; }
   for (const p of game.level.platforms) resetPlatform(p);
   for (const p of game.level.pendulums) resetPendulum(p);
@@ -316,6 +329,7 @@ export function stepGame(game, input, dt) {
     if (game.big > 0 || game.dash > 0) {
       e.dead = true;
       game.score += COIN_SCORE;
+      dropLoot(game, e);
       events.push({ type: 'kill', x: e.x + e.w / 2, y: e.y + e.h / 2 });
     } else if (game.invincible > 0) {
       // 无敌免疫怪物，无事发生
@@ -323,6 +337,7 @@ export function stepGame(game, input, dt) {
       e.dead = true;
       player.vy = -STOMP_BOUNCE;
       game.score += COIN_SCORE;
+      dropLoot(game, e);
       events.push({ type: 'stomp', x: e.x + e.w / 2, y: e.y + e.h / 2 });
     } else {
       damage(game);

@@ -56,6 +56,13 @@ test('摆锤绕中心旋转', () => {
   assert.ok(p.x > 0);
 });
 
+test('飞行怪上下浮动并左右巡逻', () => {
+  const e = { type: 'flyer', x: 10, y: 20, baseY: 20, w: 32, h: 32, minX: 0, maxX: 100, vx: 60, t: 0 };
+  stepEnemy(e, 0.5);
+  assert.ok(e.x > 10);
+  assert.notEqual(e.y, 20);
+});
+
 test('resetPendulum 恢复初始角度', () => {
   const p = { cx: 0, cy: 0, r: 100, w: 32, h: 32, angle: 0, speed: 1, startAngle: 0, x: 0, y: 0 };
   stepPendulum(p, 1);

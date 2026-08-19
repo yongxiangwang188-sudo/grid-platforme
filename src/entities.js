@@ -1,4 +1,12 @@
 export function stepEnemy(e, dt) {
+  if (e.type === 'flyer') {
+    e.t = (e.t ?? 0) + dt * 3;
+    e.x += e.vx * dt;
+    e.y = e.baseY + Math.sin(e.t) * 24;
+    if (e.x <= e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
+    if (e.x + e.w >= e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
+    return;
+  }
   e.x += e.vx * dt;
   if (e.x <= e.minX) { e.x = e.minX; e.vx = Math.abs(e.vx); }
   if (e.x + e.w >= e.maxX) { e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }

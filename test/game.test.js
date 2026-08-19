@@ -367,3 +367,28 @@ test('加速带给玩家水平冲刺速度', () => {
   stepGame(g, idle, 1 / 60);
   assert.ok(g.player.vx > 0);
 });
+
+test('踩奔跑怪爆出道具并被拾取', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ type: 'runner', x: 2 * TILE, y: 3 * TILE - TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 0, startX: 2 * TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - TILE - PLAYER_H + 4;
+  g.player.vy = 5;
+  stepGame(g, idle, 1 / 60);
+  assert.equal(g.level.enemies[0].dead, true);
+  const gained = g.coins > 0 || g.lives > INITIAL_LIVES || g.shield === true || g.shoe > 0 || g.magnet > 0;
+  assert.ok(gained);
+});
+
+test('踩普通怪不爆道具', () => {
+  const g = createGame(makeLevel({
+    enemies: [{ x: 2 * TILE, y: 3 * TILE - TILE, w: TILE, h: TILE, minX: 0, maxX: 100, vx: 0, startX: 2 * TILE }],
+  }));
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - TILE - PLAYER_H + 4;
+  g.player.vy = 5;
+  stepGame(g, idle, 1 / 60);
+  const c = 2, r = Math.floor((3 * TILE - TILE + TILE / 2) / TILE) - 1;
+  assert.equal(g.level.grid[r][c], CELL.EMPTY);
+});
