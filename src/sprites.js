@@ -440,28 +440,72 @@ export function drawCamels(ctx, w, h, base, t) {
 
 export function drawOasis(ctx, w, h, base, t) {
   const ox = w * 0.62, oy = base;
-  ctx.fillStyle = '#3a8ab0';
+  ctx.fillStyle = 'rgba(214,180,120,0.4)';
   ctx.beginPath();
-  ctx.ellipse(ox, oy, 34, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(ox, oy, 44, 11, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = 'rgba(180,230,250,0.6)';
+  const waterG = ctx.createRadialGradient(ox, oy - 2, 4, ox, oy, 34);
+  waterG.addColorStop(0, '#6ac0e8');
+  waterG.addColorStop(0.5, '#3a8ab0');
+  waterG.addColorStop(1, '#2a6a8a');
+  ctx.fillStyle = waterG;
   ctx.beginPath();
-  ctx.ellipse(ox, oy, 24, 4, 0, 0, Math.PI * 2);
+  ctx.ellipse(ox, oy, 34, 9, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#5a3a20';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(ox, oy);
-  ctx.quadraticCurveTo(ox + 6, oy - 16, ox + 14, oy - 22);
-  ctx.stroke();
-  ctx.fillStyle = '#3a8a30';
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 1.5;
   for (let i = 0; i < 5; i++) {
-    const a = -Math.PI / 2 + (i - 2) * 0.7;
-    const lx = ox + 14 + Math.cos(a) * 12;
-    const ly = oy - 22 + Math.sin(a) * 12;
+    const wy = oy - 3 + i * 3;
     ctx.beginPath();
-    ctx.ellipse(lx, ly, 7, 3, a, 0, Math.PI * 2);
-    ctx.fill();
+    for (let x = -20; x <= 20; x += 4) {
+      const yy = wy + Math.sin(x * 0.4 + t * 2 + i) * 1.2;
+      if (x === -20) ctx.moveTo(ox + x, yy); else ctx.lineTo(ox + x, yy);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(180,230,250,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(ox + 6, oy - 4, 10, 2.5, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  const drawPalm = (px, py, s, lean) => {
+    ctx.strokeStyle = '#7a5a30';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 4 * s;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(px + lean * 8 * s, py - 16 * s, px + lean * 12 * s, py - 30 * s);
+    ctx.stroke();
+    for (let k = 0; k < 6; k++) {
+      const a = -Math.PI * 0.8 + k * 0.5;
+      const lx = px + lean * 12 * s + Math.cos(a) * 12 * s;
+      const ly = py - 30 * s + Math.sin(a) * 12 * s;
+      ctx.strokeStyle = '#4a8a30';
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.moveTo(px + lean * 12 * s, py - 30 * s);
+      ctx.quadraticCurveTo(lx + Math.sin(t * 2 + k) * 2, ly + 2, lx, ly + 8 * s);
+      ctx.stroke();
+      ctx.fillStyle = '#5aa838';
+      ctx.beginPath();
+      ctx.ellipse(lx, ly + 6 * s, 4 * s, 2 * s, a * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  drawPalm(ox + 20, oy, 1.1, 0.6);
+  drawPalm(ox - 22, oy + 2, 0.9, -0.4);
+  drawPalm(ox - 2, oy + 4, 0.7, 0.2);
+
+  ctx.fillStyle = 'rgba(70,130,50,0.6)';
+  for (let i = 0; i < 7; i++) {
+    const gx = ox - 34 + i * 10;
+    const sway = Math.sin(t * 2 + i) * 2;
+    ctx.beginPath();
+    ctx.moveTo(gx, oy + 4);
+    ctx.quadraticCurveTo(gx + sway, oy - 2, gx + sway * 1.5, oy - 6);
+    ctx.strokeStyle = 'rgba(70,130,50,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 }
 
