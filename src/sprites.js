@@ -62,53 +62,69 @@ export function drawSky(ctx, w, h, t) {
     ctx.save();
     ctx.translate(bx, by);
     ctx.scale(s, s);
-    ctx.fillStyle = 'rgba(70,55,40,0.85)';
+    ctx.fillStyle = 'rgba(60,46,32,0.28)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 5, 16, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(70,55,40,0.9)';
+    const u = flap * 8;
+    ctx.fillStyle = 'rgba(78,60,42,0.95)';
     ctx.beginPath();
-    ctx.ellipse(-8, -1, 3, 1.5, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(230,180,90,0.9)';
-    ctx.beginPath();
-    ctx.moveTo(-10, -1);
-    ctx.lineTo(-13, -1);
-    ctx.lineTo(-10, 1);
+    ctx.moveTo(2, -3);
+    ctx.quadraticCurveTo(-6, -8 - u, -18, -5 - u * 1.5);
+    ctx.quadraticCurveTo(-9, -2, 1, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(50,38,26,0.9)';
-    const u = flap * 6;
+    ctx.fillStyle = 'rgba(98,76,54,0.9)';
     ctx.beginPath();
-    ctx.moveTo(0, -2);
-    ctx.quadraticCurveTo(-6, -5 - u, -13, -3 - u * 1.4);
-    ctx.quadraticCurveTo(-7, -1, 0, 0);
+    ctx.moveTo(-2, -4);
+    ctx.quadraticCurveTo(-12, -6 - u, -18, -5 - u * 1.5);
+    ctx.quadraticCurveTo(-14, -3, -3, -1);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = 'rgba(60,46,32,0.95)';
     ctx.beginPath();
-    ctx.moveTo(0, 2);
-    ctx.quadraticCurveTo(-6, 5 + u, -13, 3 + u * 1.4);
-    ctx.quadraticCurveTo(-7, 1, 0, 0);
+    ctx.moveTo(2, 3);
+    ctx.quadraticCurveTo(-6, 8 + u, -18, 5 + u * 1.5);
+    ctx.quadraticCurveTo(-9, 2, 1, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(90,72,52,0.85)';
+    const bodyG = ctx.createLinearGradient(-6, -3, 14, 3);
+    bodyG.addColorStop(0, '#8a6a48');
+    bodyG.addColorStop(0.5, '#6e5438');
+    bodyG.addColorStop(1, '#4e3a26');
+    ctx.fillStyle = bodyG;
     ctx.beginPath();
-    ctx.ellipse(3, 0, 6, 2.5, -0.15, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4e3a26';
+    ctx.beginPath();
+    ctx.ellipse(-9, -1, 3.5, 1.8, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#e8a848';
+    ctx.beginPath();
+    ctx.moveTo(-12, -1);
+    ctx.lineTo(-15, -0.5);
+    ctx.lineTo(-12, 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.beginPath();
+    ctx.ellipse(-2, -2, 4, 1.5, -0.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   };
   const geese = [
-    { off: 0, y: 0, s: 1.0, lead: true },
-    { off: -34, y: 10, s: 0.85 },
-    { off: -66, y: 18, s: 0.75 },
-    { off: 34, y: 10, s: 0.85 },
-    { off: 66, y: 18, s: 0.75 },
+    { off: 0, y: 0, s: 1.5 },
+    { off: -52, y: 14, s: 1.25 },
+    { off: -100, y: 26, s: 1.1 },
+    { off: 52, y: 14, s: 1.25 },
+    { off: 100, y: 26, s: 1.1 },
   ];
-  const gx = ((t * 18) % (w + 180)) - 90;
-  const gy = h * 0.14;
+  const gx = ((t * 16) % (w + 260)) - 130;
+  const gy = h * 0.13;
   for (const gs of geese) {
-    const flap = Math.sin(t * 6 + gs.off) * 0.5;
-    drawGoose(gx + gs.off, gy + gs.y + Math.sin(t * 2 + gs.off * 0.1) * 3, gs.s, flap);
+    const flap = Math.sin(t * 5 + gs.off * 0.04) * 0.6;
+    drawGoose(gx + gs.off, gy + gs.y + Math.sin(t * 2 + gs.off * 0.08) * 4, gs.s, flap);
   }
 }
 
