@@ -183,10 +183,10 @@ export function drawMountains(ctx, w, h, base, color, t) {
     return base - (a * 88 + b * 32 + c * 15 + d * 6);
   };
   const g = ctx.createLinearGradient(0, base - 130, 0, h);
-  g.addColorStop(0, 'rgba(148,120,102,0.58)');
-  g.addColorStop(0.4, 'rgba(172,140,112,0.54)');
-  g.addColorStop(0.75, 'rgba(190,155,120,0.5)');
-  g.addColorStop(1, 'rgba(200,165,125,0.46)');
+  g.addColorStop(0, 'rgba(178,116,84,0.6)');
+  g.addColorStop(0.4, 'rgba(196,134,96,0.56)');
+  g.addColorStop(0.75, 'rgba(210,150,106,0.52)');
+  g.addColorStop(1, 'rgba(222,164,118,0.48)');
   ctx.fillStyle = g;
   ctx.beginPath();
   ctx.moveTo(0, h);
@@ -196,35 +196,51 @@ export function drawMountains(ctx, w, h, base, color, t) {
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(80,60,45,0.18)';
+  ctx.fillStyle = 'rgba(120,70,45,0.22)';
   ctx.beginPath();
   ctx.moveTo(0, h);
   for (let x = 0; x <= w; x += 5) {
-    ctx.lineTo(x, peak(x) + 18);
+    ctx.lineTo(x, peak(x) + 16);
   }
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.strokeStyle = 'rgba(160,90,55,0.28)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 7; i++) {
+    const ly = base - 20 - i * 14;
+    ctx.beginPath();
+    let started = false;
+    for (let x = 0; x <= w; x += 8) {
+      if (peak(x) < ly) {
+        if (!started) { ctx.moveTo(x, ly); started = true; }
+        else ctx.lineTo(x, ly);
+      } else {
+        started = false;
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,220,170,0.3)';
   ctx.beginPath();
   ctx.moveTo(0, h);
-  let snowStart = false;
+  let ridgeStart = false;
   for (let x = 0; x <= w; x += 5) {
     const y = peak(x);
-    const snowline = base - 78 - Math.sin(x * 0.02 + 2) * 8;
-    if (y < snowline) {
-      if (!snowStart) { ctx.moveTo(x, snowline); snowStart = true; }
+    const capY = base - 86 - Math.sin(x * 0.02 + 2) * 8;
+    if (y < capY) {
+      if (!ridgeStart) { ctx.moveTo(x, capY); ridgeStart = true; }
       ctx.lineTo(x, y);
     } else {
-      if (snowStart) { ctx.lineTo(x, snowline); snowStart = false; }
-      ctx.lineTo(x, snowline);
+      if (ridgeStart) { ctx.lineTo(x, capY); ridgeStart = false; }
+      ctx.lineTo(x, capY);
     }
   }
   ctx.lineTo(w, h);
   ctx.lineTo(0, h);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,244,220,0.5)';
+  ctx.strokeStyle = 'rgba(255,210,160,0.5)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   for (let x = 0; x <= w; x += 5) {
@@ -232,7 +248,7 @@ export function drawMountains(ctx, w, h, base, color, t) {
     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(90,65,45,0.3)';
+  ctx.strokeStyle = 'rgba(120,70,45,0.3)';
   ctx.lineWidth = 1.2;
   for (let i = 0; i < 9; i++) {
     const sx = (i * (w / 9) + 40 + Math.sin(i * 3) * 20);
@@ -245,10 +261,10 @@ export function drawMountains(ctx, w, h, base, color, t) {
     }
     ctx.stroke();
   }
-  ctx.fillStyle = 'rgba(70,50,32,0.16)';
-  for (let i = 0; i < 12; i++) {
-    const mx = (i * 83 + 25) % w;
-    const my = base - 18 - ((i * 37) % 70);
+  ctx.fillStyle = 'rgba(130,80,50,0.2)';
+  for (let i = 0; i < 14; i++) {
+    const mx = (i * 79 + 25) % w;
+    const my = base - 14 - ((i * 37) % 70);
     ctx.beginPath();
     ctx.ellipse(mx, my, 12 + (i % 4) * 7, 3.5, 0.15 * (i % 2 ? 1 : -1), 0, Math.PI * 2);
     ctx.fill();
