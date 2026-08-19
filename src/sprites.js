@@ -103,7 +103,7 @@ export function drawMountains(ctx, w, h, base, color, t) {
   ctx.fill();
 }
 
-export function drawSandDune(ctx, w, h, base, amp, light, dark, t) {
+export function drawSandDune(ctx, w, h, base, amp, light, dark, t, phase = 0) {
   const g = ctx.createLinearGradient(0, base - amp, 0, h);
   g.addColorStop(0, light);
   g.addColorStop(0.4, dark);
@@ -113,26 +113,57 @@ export function drawSandDune(ctx, w, h, base, amp, light, dark, t) {
   ctx.moveTo(0, h);
   ctx.lineTo(0, base);
   for (let x = 0; x <= w; x += 16) {
-    ctx.lineTo(x, base + Math.sin(x * 0.02) * amp);
+    const ripple = Math.sin(x * 0.02 + t * 0.6 + phase) * amp;
+    const ripple2 = Math.sin(x * 0.05 - t * 0.4 + phase) * amp * 0.25;
+    ctx.lineTo(x, base + ripple + ripple2);
   }
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,220,150,0.35)';
+  ctx.strokeStyle = 'rgba(255,225,160,0.4)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   for (let x = 0; x <= w; x += 16) {
-    const y = base + Math.sin(x * 0.02) * amp;
+    const y = base + Math.sin(x * 0.02 + t * 0.6 + phase) * amp + Math.sin(x * 0.05 - t * 0.4 + phase) * amp * 0.25;
     if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 20) {
+      const yy = base + 8 + i * 10 + Math.sin(x * 0.03 + t + i * 2) * 4;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
 }
 
 export function drawDunes3D(ctx, w, h, t) {
-  drawSandDune(ctx, w, h, h * 0.58, 18, '#e8c08a', '#c89650', t);
-  drawSandDune(ctx, w, h, h * 0.68, 22, '#dcb078', '#b8833f', t);
-  drawSandDune(ctx, w, h, h * 0.78, 26, '#cda05e', '#a06f30', t);
-  drawSandDune(ctx, w, h, h * 0.88, 30, '#bd9050', '#8a5c24', t);
+  drawSandDune(ctx, w, h, h * 0.58, 18, '#e8c08a', '#c89650', t, 0);
+  drawSandDune(ctx, w, h, h * 0.68, 22, '#dcb078', '#b8833f', t, 1.5);
+  drawSandDune(ctx, w, h, h * 0.78, 26, '#cda05e', '#a06f30', t, 3);
+  drawSandDune(ctx, w, h, h * 0.88, 30, '#bd9050', '#8a5c24', t, 4.5);
+}
+
+export function drawHeatHaze(ctx, w, h, t) {
+  for (let i = 0; i < 6; i++) {
+    const y = h * 0.5 + i * h * 0.05;
+    const a = 0.05 + (i % 3) * 0.02;
+    ctx.fillStyle = `rgba(255,240,200,${a})`;
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 16) {
+      const yy = y + Math.sin(x * 0.04 + t * 1.5 + i * 1.7) * 6;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    for (let x = w; x >= 0; x -= 16) {
+      const yy = y + 14 + Math.sin(x * 0.04 + t * 1.5 + i * 1.7) * 6;
+      ctx.lineTo(x, yy);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 export function drawRocks(ctx, w, h, base, color, t) {
@@ -170,14 +201,21 @@ export function drawCacti(ctx, w, h, base, color, t) {
 }
 
 export function drawDust(ctx, w, h, t) {
-  for (let i = 0; i < 16; i++) {
-    const x = (i * 137 + t * (8 + (i % 3) * 4)) % w;
-    const y = h * 0.4 + ((i * 53 + t * 20) % (h * 0.5));
-    const a = 0.12 + (i % 5) * 0.03;
-    ctx.fillStyle = `rgba(255,230,180,${a})`;
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 137 + t * (12 + (i % 3) * 6)) % w;
+    const y = h * 0.4 + ((i * 53 + t * (14 + (i % 4) * 4)) % (h * 0.55));
+    const a = 0.1 + (i % 5) * 0.035;
+    const r = 1 + (i % 4) * 0.7;
+    ctx.fillStyle = `rgba(255,232,185,${a})`;
     ctx.beginPath();
-    ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    if (i % 3 === 0) {
+      ctx.fillStyle = `rgba(255,245,215,${a * 0.6})`;
+      ctx.beginPath();
+      ctx.arc(x - r * 2, y - r, r * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 }
 
@@ -276,17 +314,40 @@ export function drawGrassBackground(ctx, w, h, t) {
     ctx.arc(x + 3 * s, y - 22 * s, 11 * s, 0, Math.PI * 2);
     ctx.fill();
   }
-  for (let i = 0; i < 40; i++) {
-    const x = (i * 57 + t * 10) % w;
+  const flowerColors = ['#e85a7a', '#f0a040', '#e8e050', '#c080e0'];
+  for (let i = 0; i < 16; i++) {
+    const x = (i * 71 + t * 8) % w;
+    const y = h * 0.84 + ((i * 43) % (h * 0.14));
+    const sway = Math.sin(t * 2 + i) * 2;
+    ctx.fillStyle = flowerColors[i % 4];
+    ctx.beginPath();
+    ctx.arc(x, y - 6 + sway, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff8d0';
+    ctx.beginPath();
+    ctx.arc(x, y - 6 + sway, 1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 60; i++) {
+    const x = (i * 57 + t * 12) % w;
     const y = h * 0.82 + ((i * 31) % (h * 0.18));
+    const sway = Math.sin(t * 3 + i * 0.5) * 3;
     ctx.strokeStyle = `rgba(${70 + (i % 3) * 20},${130 + (i % 4) * 10},50,0.5)`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.lineTo(x - 2, y - 4);
+    ctx.quadraticCurveTo(x - 1 + sway * 0.3, y - 4, x - 2 + sway, y - 7);
     ctx.moveTo(x, y);
-    ctx.lineTo(x + 2, y - 3);
+    ctx.quadraticCurveTo(x + 1 + sway * 0.3, y - 3, x + 2 + sway, y - 6);
     ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  for (let i = 0; i < 5; i++) {
+    const bx = ((t * 20 + i * 130) % (w + 60)) - 30;
+    const by = h * 0.4 + i * 18;
+    ctx.beginPath();
+    ctx.ellipse(bx, by, 18 + i * 4, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
   }
 }
 
@@ -333,6 +394,18 @@ export function drawFireBackground(ctx, w, h, t) {
     ctx.beginPath();
     ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
     ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,160,50,0.5)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 4; i++) {
+    const lx = ((t * 40 + i * 180) % (w + 100)) - 50;
+    const ly = h * 0.66 + (i % 2) * 12;
+    ctx.beginPath();
+    for (let x = 0; x <= 60; x += 10) {
+      const yy = ly + Math.sin(x * 0.1 + t * 5 + i) * 4;
+      if (x === 0) ctx.moveTo(lx + x, yy); else ctx.lineTo(lx + x, yy);
+    }
+    ctx.stroke();
   }
 }
 
@@ -393,6 +466,23 @@ export function drawIceBackground(ctx, w, h, t) {
     ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
     ctx.fill();
   }
+  for (let i = 0; i < 3; i++) {
+    const ax = w * (0.15 + i * 0.35);
+    const sway = Math.sin(t * 0.6 + i * 2);
+    const grad = ctx.createLinearGradient(ax, 0, ax + 120, h * 0.4);
+    grad.addColorStop(0, 'rgba(120,255,180,0)');
+    grad.addColorStop(0.5, `rgba(${100 + i * 40},255,180,${0.18 + i * 0.03})`);
+    grad.addColorStop(1, 'rgba(120,255,180,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(ax, h * 0.4);
+    ctx.quadraticCurveTo(ax + 40 + sway * 30, h * 0.12, ax + 80, h * 0.28);
+    ctx.quadraticCurveTo(ax + 120, h * 0.4, ax + 140, h * 0.32);
+    ctx.lineTo(ax + 140, h * 0.45);
+    ctx.quadraticCurveTo(ax + 80, h * 0.5, ax, h * 0.45);
+    ctx.closePath();
+    ctx.fill();
+  }
 }
 
 export function drawOceanBackground(ctx, w, h, t) {
@@ -401,10 +491,15 @@ export function drawOceanBackground(ctx, w, h, t) {
   clouds(ctx, w, h, t, '255,255,255', 3);
   ctx.fillStyle = '#1a5a9a';
   ctx.fillRect(0, h * 0.62, w, h * 0.38);
-  for (let i = 0; i < 4; i++) {
+  const og = ctx.createLinearGradient(0, h * 0.62, 0, h);
+  og.addColorStop(0, '#2a6aa8');
+  og.addColorStop(1, '#123a68');
+  ctx.fillStyle = og;
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+  for (let i = 0; i < 5; i++) {
     const wy = h * 0.62 + i * 10;
     const phase = t * (1.5 + i * 0.4);
-    ctx.fillStyle = `rgba(255,255,255,${0.25 - i * 0.05})`;
+    ctx.fillStyle = `rgba(255,255,255,${0.28 - i * 0.05})`;
     ctx.beginPath();
     for (let x = 0; x <= w; x += 10) {
       const yy = wy + Math.sin(x * 0.03 + phase + i) * 5;
@@ -414,6 +509,16 @@ export function drawOceanBackground(ctx, w, h, t) {
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
+    ctx.fill();
+  }
+  for (let i = 0; i < 30; i++) {
+    const x = (i * 89 + t * 20) % w;
+    const y = h * 0.66 + ((i * 47 + t * 10) % (h * 0.3));
+    const a = 0.15 + (i % 5) * 0.04;
+    const tw = Math.sin(t * 3 + i) * 3;
+    ctx.fillStyle = `rgba(200,235,255,${a})`;
+    ctx.beginPath();
+    ctx.ellipse(x, y, 5 + (i % 3) * 2, 1.5, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.fillStyle = '#f0d8a0';
@@ -429,7 +534,7 @@ export function drawOceanBackground(ctx, w, h, t) {
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.7)';
   ctx.lineWidth = 2;
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 3; i++) {
     const bx = ((t * 30 + i * 200) % (w + 80)) - 40;
     const by = h * 0.1 + i * 16;
     ctx.beginPath();
@@ -453,6 +558,7 @@ export function drawThemeBackground(ctx, w, h, t, theme) {
   drawRocks(ctx, w, h, h * 0.66, 'rgba(175,122,65,0.55)', t);
   drawCacti(ctx, w, h, h * 0.7, 'rgba(155,108,58,0.6)', t);
   drawDunes3D(ctx, w, h, t);
+  drawHeatHaze(ctx, w, h, t);
   drawDust(ctx, w, h, t);
 }
 
