@@ -5,7 +5,7 @@ import { parseLevel, CELL } from '../src/level.js';
 import {
   TILE, INITIAL_LIVES, TIME_LIMIT, COIN_SCORE,
   INVINCIBLE_DURATION, BIG_DURATION, CRUMBLE_DELAY, PLAYER_H,
-  MAGNET_DURATION,
+  MAGNET_DURATION, GEYSER_CYCLE,
 } from '../src/constants.js';
 
 function makeLevel(extra = {}) {
@@ -391,4 +391,37 @@ test('踩普通怪不爆道具', () => {
   stepGame(g, idle, 1 / 60);
   const c = 2, r = Math.floor((3 * TILE - TILE + TILE / 2) / TILE) - 1;
   assert.equal(g.level.grid[r][c], CELL.EMPTY);
+});
+
+test('沙柱喷发时给玩家向上速度', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.GEYSER;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.vy = 0;
+  g.geyserClock = 0;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.vy < 0);
+});
+
+test('沙柱停歇时不喷发', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.GEYSER;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.vy = 0;
+  g.geyserClock = GEYSER_CYCLE * 0.8;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.vy >= 0);
+});
+
+test('站在滚轮上被往前带', () => {
+  const g = createGame(makeLevel());
+  g.level.grid[3][2] = CELL.ROLLER;
+  g.player.x = 2 * TILE;
+  g.player.y = 3 * TILE - PLAYER_H;
+  g.player.onGround = true;
+  const before = g.player.x;
+  stepGame(g, idle, 1 / 60);
+  assert.ok(g.player.x > before);
 });

@@ -1,4 +1,4 @@
-import { TILE } from './constants.js';
+import { TILE, GEYSER_CYCLE } from './constants.js';
 import { CELL } from './level.js';
 import {
   drawSky, drawSandDune, drawMountains, drawCacti, drawDust,
@@ -7,6 +7,7 @@ import {
   drawBouncePad, drawTrampoline, drawPlatform, drawPortal,
   drawShoe, drawFan, drawBoost, drawIce, drawFlicker,
   drawShieldIcon, drawMagnetIcon, drawDashIcon, drawPendulum,
+  drawRoller, drawGeyser,
 } from './sprites.js';
 import { drawParticles } from './particles.js';
 
@@ -56,6 +57,11 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
         drawMagnetIcon(ctx, x, y, TILE, t);
       } else if (cell === CELL.DASH) {
         drawDashIcon(ctx, x, y, TILE, t);
+      } else if (cell === CELL.ROLLER) {
+        drawRoller(ctx, x, y, TILE, t);
+      } else if (cell === CELL.GEYSER) {
+        const erupting = ((game.geyserClock ?? 0) % GEYSER_CYCLE) < GEYSER_CYCLE * 0.6;
+        drawGeyser(ctx, x, y, TILE, t, erupting);
       }
     }
   }

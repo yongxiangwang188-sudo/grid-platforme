@@ -622,3 +622,65 @@ export function drawPendulum(ctx, x, y, w, h, t, cx, cy) {
   ctx.lineWidth = 2;
   ctx.stroke();
 }
+
+export function drawRoller(ctx, x, y, size, t) {
+  const cx = x + size / 2, cy = y + size / 2;
+  const rot = t * 6;
+  const g = ctx.createLinearGradient(0, y, 0, y + size);
+  g.addColorStop(0, '#c89a5c');
+  g.addColorStop(1, '#8a5f32');
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(x, y, size, 3);
+  ctx.strokeStyle = '#5a3a1e';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 3; i++) {
+    const r = size * 0.1 + i * size * 0.12;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, rot + i, rot + i + Math.PI * 0.6);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#5a3a1e';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 4; i++) {
+    const a = rot + i * Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(a) * size * 0.4, cy + Math.sin(a) * size * 0.4);
+    ctx.stroke();
+  }
+}
+
+export function drawGeyser(ctx, x, y, size, t, erupting) {
+  const cx = x + size / 2;
+  const base = y + size;
+  ctx.fillStyle = '#8a6b3f';
+  ctx.fillRect(x + size * 0.25, base - size * 0.2, size * 0.5, size * 0.2);
+  if (erupting) {
+    const h = size * 1.6 + Math.sin(t * 20) * size * 0.15;
+    const g = ctx.createLinearGradient(0, base - h, 0, base);
+    g.addColorStop(0, 'rgba(230,180,110,0.0)');
+    g.addColorStop(1, 'rgba(214,160,90,0.9)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(cx - size * 0.3, base);
+    ctx.lineTo(cx - size * 0.15, base - h);
+    ctx.lineTo(cx + size * 0.15, base - h);
+    ctx.lineTo(cx + size * 0.3, base);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(240,200,130,0.7)';
+    for (let i = 0; i < 5; i++) {
+      const py = base - ((t * 120 + i * 20) % h);
+      ctx.beginPath();
+      ctx.arc(cx + Math.sin(t * 10 + i) * 4, py, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = 'rgba(180,140,90,0.4)';
+    ctx.beginPath();
+    ctx.arc(cx, base - 3, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}

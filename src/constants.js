@@ -27,3 +27,6 @@ export const MAGNET_DURATION = 8;
 export const MAGNET_RADIUS = 4;
 export const DASH_SPEED = 600;
 export const DASH_DURATION = 0.25;
+export const GEYSER_CYCLE = 1.5;
+export const GEYSER_FORCE = 1100;
+export const ROLLER_SPEED = 250;

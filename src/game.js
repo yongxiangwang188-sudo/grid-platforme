@@ -4,6 +4,7 @@ import {
   BOUNCE_VELOCITY, TRAMPOLINE_VELOCITY, PORTAL_COOLDOWN,
   SHOE_DURATION, SHOE_JUMP_MUL, FAN_FORCE, BOOST_SPEED,
   FLICKER_PERIOD, MAGNET_DURATION, MAGNET_RADIUS, DASH_SPEED, DASH_DURATION,
+  GEYSER_CYCLE, GEYSER_FORCE, ROLLER_SPEED,
 } from './constants.js';
 import { CELL } from './level.js';
 import { createPlayer, stepPlayer, rectsOverlap } from './physics.js';
@@ -144,6 +145,28 @@ function handleBoosts(game, events) {
   }
 }
 
+function handleRollers(game) {
+  const { player, level } = game;
+  for (const { c, r } of tilesUnder(player)) {
+    if (r < 0 || r >= level.height || c < 0 || c >= level.width) continue;
+    if (level.grid[r][c] !== CELL.ROLLER) continue;
+    if (player.onGround) player.x += ROLLER_SPEED * (1 / 60);
+  }
+}
+
+function handleGeysers(game, dt, events) {
+  const { player, level } = game;
+  game.geyserClock = (game.geyserClock ?? 0) + dt;
+  const erupting = (game.geyserClock % GEYSER_CYCLE) < GEYSER_CYCLE * 0.6;
+  if (!erupting) return;
+  for (const { c, r } of tilesUnder(player)) {
+    if (r < 0 || r >= level.height || c < 0 || c >= level.width) continue;
+    if (level.grid[r][c] !== CELL.GEYSER) continue;
+    if (player.vy > -GEYSER_FORCE) player.vy = -GEYSER_FORCE;
+    events.push({ type: 'geyser', x: c * TILE + TILE / 2, y: r * TILE });
+  }
+}
+
 function dropLoot(game, e) {
   if (e.type !== 'runner') return;
   const lootPool = [CELL.COIN, CELL.COIN, CELL.HEART, CELL.SHIELD, CELL.SHOE, CELL.MAGNET];
@@ -251,6 +274,7 @@ function resetLevel(game) {
   game.dash = 0;
   game.shield = false;
   game.flickerClock = 0;
+  game.geyserClock = 0;
   game.crumbleTimers.clear();
   game.level.grid = game.level.initialGrid.map((row) => row.slice());
   for (const e of game.level.enemies) { e.dead = false; e.x = e.startX; e.vx = e.startVx; e.t = 0; e.y = e.baseY; }
@@ -303,6 +327,8 @@ export function stepGame(game, input, dt) {
   handleBouncePads(game, events);
   handleFans(game, events);
   handleBoosts(game, events);
+  handleRollers(game);
+  handleGeysers(game, dt, events);
 
   for (const { c, r } of tilesUnder(player)) {
     if (r >= 0 && r < level.height && c >= 0 && c < level.width) {

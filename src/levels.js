@@ -20,7 +20,7 @@ export const LEVELS = [
       '........................................',
       '......####....####......................',
       'P..o..o..o..H...S...o...K...o....o..B..E',
-      '###########CCC#######J##CCC#############',
+      '###########CCC#######J##CCC####R#####G##',
     ],
     enemies: [
       { x: 5 * TILE, y: G, w: TILE, h: TILE, minX: 4 * TILE, maxX: 8 * TILE, vx: 60, startX: 5 * TILE },
@@ -50,7 +50,7 @@ export const LEVELS = [
       '........................................',
       '.....####...####...####...####..........',
       'P..o....o....o....M....o....o....o..B..E',
-      '#########>###T####CCC#####JT###CCC######',
+      '#########>###T####CCC#####JT###CCC##R###',
     ],
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 6 * TILE, vx: 60, startX: 3 * TILE },
@@ -82,7 +82,7 @@ export const LEVELS = [
       '........................................',
       '........####....####......####..........',
       'P..o...o.....o.....H...o....o....I..o..E',
-      '###########CCC###FT#CCCC#JT###CCC#######',
+      '###########CCC###FT#CCCC#JT###CCC####G##',
     ],
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 5 * TILE, vx: 60, startX: 3 * TILE },
@@ -115,7 +115,7 @@ export const LEVELS = [
       '........................................',
       '..........####......####......####......',
       'P...o....o....o...Z....o....H....o..B..E',
-      '############CCC##T####~###CCC####T######',
+      '############CCC##T####~###CCC####T##R###',
     ],
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 5 * TILE, vx: 60, startX: 3 * TILE },
@@ -148,7 +148,7 @@ export const LEVELS = [
       '........................................',
       '......####.####...####..!!!!..####......',
       'P..o...oM....o....o.K..H....o....o.B.o.E',
-      '##########CCC#J######CCC###T######CCC###',
+      '##########CCC#J######CCC###T######CCC#G#',
     ],
     enemies: [
       { x: 3 * TILE, y: G, w: TILE, h: TILE, minX: 2 * TILE, maxX: 5 * TILE, vx: 60, startX: 3 * TILE },

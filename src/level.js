@@ -20,6 +20,8 @@ export const CELL = {
   SHIELD: 16,
   MAGNET: 17,
   DASH: 18,
+  GEYSER: 19,
+  ROLLER: 20,
 };
 
 const CHAR_MAP = {
@@ -42,6 +44,8 @@ const CHAR_MAP = {
   'K': CELL.SHIELD,
   'M': CELL.MAGNET,
   'Z': CELL.DASH,
+  'G': CELL.GEYSER,
+  'R': CELL.ROLLER,
 };
 
 export function charFor(cell) {

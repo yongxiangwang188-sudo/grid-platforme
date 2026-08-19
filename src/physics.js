@@ -5,7 +5,7 @@ import {
 import { CELL } from './level.js';
 
 export function isSolid(cell) {
-  return cell === CELL.SOLID || cell === CELL.CRUMBLE || cell === CELL.ICE || cell === CELL.FLICKER;
+  return cell === CELL.SOLID || cell === CELL.CRUMBLE || cell === CELL.ICE || cell === CELL.FLICKER || cell === CELL.ROLLER;
 }
 
 export function createPlayer(x, y) {
