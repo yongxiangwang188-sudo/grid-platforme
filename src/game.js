@@ -299,7 +299,7 @@ export function stepGame(game, input, dt) {
 
   game.timeLeft -= dt;
   if (game.timeLeft <= 0) {
-    events.push({ type: 'timeout' });
+    events.push({ type: 'timeout', x: player.x + player.w / 2, y: player.y + player.h / 2 });
     damage(game);
     if (game.status !== 'gameover') resetLevel(game);
     return events;

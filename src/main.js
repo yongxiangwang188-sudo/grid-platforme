@@ -50,7 +50,11 @@ function spawnEffects(events) {
     } else if (ev.type === 'heart') {
       burst(particles, ev.x, ev.y, { count: 10, speed: 100, life: 0.7, size: 4, gravity: -80, colors: ['#ff8a9e', '#e84a5f', '#ffffff'] });
     } else if (ev.type === 'stomp' || ev.type === 'kill') {
-      burst(particles, ev.x, ev.y, { count: 20, speed: 180, life: 0.6, size: 5, gravity: 400, colors: ['#e74c3c', '#f39c12', '#c0392b', '#8e44ad'] });
+      burst(particles, ev.x, ev.y, { count: 28, speed: 220, life: 0.7, size: 6, gravity: 420, colors: ['#e74c3c', '#f39c12', '#c0392b', '#8e44ad', '#f1c40f'] });
+      burst(particles, ev.x, ev.y, { count: 12, speed: 90, life: 0.5, size: 3, colors: ['#ffffff', '#ffeaa7'] });
+    } else if (ev.type === 'timeout') {
+      burst(particles, ev.x, ev.y, { count: 30, speed: 260, life: 0.8, size: 6, gravity: 300, colors: ['#e74c3c', '#ff6b6b', '#c0392b', '#ffffff'] });
+      burst(particles, ev.x, ev.y, { count: 16, speed: 120, life: 0.6, size: 4, colors: ['#ffb52e', '#ffd24a', '#ffffff'] });
     } else if (ev.type === 'invincible') {
       burst(particles, ev.x, ev.y, { count: 16, speed: 150, life: 0.6, size: 4, colors: ['#b3a4ff', '#7b68ee', '#ffffff'] });
     } else if (ev.type === 'big') {
