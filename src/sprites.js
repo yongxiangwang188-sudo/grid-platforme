@@ -269,6 +269,35 @@ export function drawMountains(ctx, w, h, base, color, t) {
     ctx.ellipse(mx, my, 12 + (i % 4) * 7, 3.5, 0.15 * (i % 2 ? 1 : -1), 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.fillStyle = 'rgba(255,200,150,0.18)';
+  for (let i = 0; i < 6; i++) {
+    const lx = (i * 107 + 40) % w;
+    const ly = base - 40 - ((i * 61) % 70);
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.lineTo(lx + 40, ly + 30);
+    ctx.lineTo(lx + 26, ly + 34);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(150,90,55,0.15)';
+  for (let i = 0; i < 40; i++) {
+    const px = (i * 67 + 15) % w;
+    const py = base - 8 - ((i * 41 + 9) % 110);
+    if (peak(px) >= py) {
+      ctx.fillRect(px, py, 1.5 + (i % 3), 1.5 + (i % 2));
+    }
+  }
+  ctx.fillStyle = 'rgba(200,220,235,0.14)';
+  ctx.beginPath();
+  ctx.moveTo(0, h);
+  for (let x = 0; x <= w; x += 12) {
+    const fy = base - 20 + Math.sin(x * 0.015 + 2) * 10;
+    ctx.lineTo(x, fy);
+  }
+  ctx.lineTo(w, h);
+  ctx.closePath();
+  ctx.fill();
 }
 
 export function drawSandDune(ctx, w, h, base, amp, light, dark, t, phase = 0) {
