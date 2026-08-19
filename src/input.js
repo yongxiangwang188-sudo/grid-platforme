@@ -19,12 +19,39 @@ export function createInput(target) {
   };
   target.addEventListener('keydown', onDown);
   target.addEventListener('keyup', onUp);
+
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  let touchCleanups = [];
+  if (isTouch) {
+    const touchPanel = document.getElementById('touch');
+    if (touchPanel) touchPanel.style.display = 'block';
+    const bind = (id, setOn, setOff) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const start = (e) => { e.preventDefault(); setOn(); };
+      const end = (e) => { e.preventDefault(); setOff(); };
+      el.addEventListener('touchstart', start, { passive: false });
+      el.addEventListener('touchend', end, { passive: false });
+      el.addEventListener('touchcancel', end, { passive: false });
+      touchCleanups.push(() => {
+        el.removeEventListener('touchstart', start);
+        el.removeEventListener('touchend', end);
+        el.removeEventListener('touchcancel', end);
+      });
+    };
+    bind('btnLeft', () => { state.left = true; }, () => { state.left = false; });
+    bind('btnRight', () => { state.right = true; }, () => { state.right = false; });
+    bind('btnDown', () => { state.down = true; }, () => { state.down = false; });
+    bind('btnJump', () => { state.jump = true; state.jumpPressed = true; }, () => { state.jump = false; });
+  }
+
   return {
     state,
     clearJump() { state.jumpPressed = false; },
     destroy() {
       target.removeEventListener('keydown', onDown);
       target.removeEventListener('keyup', onUp);
+      touchCleanups.forEach((fn) => fn());
     },
   };
 }
