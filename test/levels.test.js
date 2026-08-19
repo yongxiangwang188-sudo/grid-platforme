@@ -9,6 +9,14 @@ test('有 5 个关卡', () => {
   assert.equal(LEVELS.length, 5);
 });
 
+test('每关主题正确传递', () => {
+  const expected = ['desert', 'grass', 'fire', 'ice', 'ocean'];
+  for (let i = 0; i < LEVELS.length; i++) {
+    const lv = parseLevel(LEVELS[i]);
+    assert.equal(lv.theme, expected[i]);
+  }
+});
+
 test('每关都有出生点和出口', () => {
   for (const def of LEVELS) {
     const lv = parseLevel(def);

@@ -106,5 +106,6 @@ export function parseLevel(def) {
     grid,
     initialGrid: grid.map((row) => row.slice()),
     width, height, spawn, exit, enemies, spikes, platforms, portals, pendulums,
+    theme: def.theme ?? 'desert',
   };
 }
