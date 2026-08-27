@@ -139,7 +139,7 @@ function overlay(title, lines, keyHint) {
 }
 
 function celebrate() {
-  const cx = canvas.width / 2;
+  const cx = cameraX() + canvas.width / 2;
   const cy = canvas.height / 2;
   const colors = ['#ffd24a', '#e84a5f', '#5bc0ff', '#8cf0b0', '#ff8a9e', '#c080f0', '#f5c542'];
   for (let i = 0; i < 8; i++) {
@@ -152,7 +152,7 @@ function celebrate() {
 }
 
 function regret() {
-  const cx = canvas.width / 2;
+  const cx = cameraX() + canvas.width / 2;
   const cy = canvas.height / 2;
   const colors = ['#8899aa', '#667788', '#556677', '#445566'];
   for (let i = 0; i < 6; i++) {
