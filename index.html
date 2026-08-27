@@ -15,12 +15,15 @@
   #btnRight { left: 96px; bottom: 24px; }
   #btnDown { left: 56px; bottom: 104px; width: 48px; height: 48px; font-size: 22px; }
   #btnJump { right: 20px; bottom: 40px; width: 84px; height: 84px; font-size: 20px; background: rgba(255,210,74,0.25); border-color: rgba(255,210,74,0.6); }
+  #btnMusic { position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.4); color: #fff; font-size: 20px; cursor: pointer; z-index: 10; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #btnMusic.muted { opacity: 0.5; }
 </style>
 </head>
 <body>
 <div id="wrap">
 <canvas id="game" width="640" height="384"></canvas>
 </div>
+<button id="btnMusic" title="音乐开关">♪</button>
 <div id="touch">
   <div class="btn" id="btnLeft">◀</div>
   <div class="btn" id="btnRight">▶</div>

@@ -6,15 +6,36 @@ import { loadBest, saveBest } from './score.js';
 import { LEVELS, TOTAL_LEVELS } from './levels.js';
 import { INITIAL_LIVES, TILE } from './constants.js';
 import { createParticleSystem, burst, updateParticles } from './particles.js';
+import { createAudio } from './audio.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 const input = createInput(window);
 const particles = createParticleSystem();
+const audio = createAudio();
 
 const run = { levelIndex: 0, lives: INITIAL_LIVES, score: 0, coins: 0 };
 let phase = 'playing';
 let game = null;
+let musicStarted = false;
+
+function tryStartAudio() {
+  if (!musicStarted) {
+    musicStarted = true;
+    audio.ensure();
+    audio.startMusic();
+  }
+}
+window.addEventListener('keydown', tryStartAudio, { once: false });
+window.addEventListener('pointerdown', tryStartAudio, { once: false });
+
+const btnMusic = document.getElementById('btnMusic');
+if (btnMusic) {
+  btnMusic.addEventListener('click', () => {
+    const muted = audio.toggleMute();
+    btnMusic.classList.toggle('muted', muted);
+  });
+}
 
 function startLevel(index) {
   particles.list.length = 0;
@@ -47,38 +68,57 @@ function spawnEffects(events) {
   for (const ev of events) {
     if (ev.type === 'coin') {
       burst(particles, ev.x, ev.y, { count: 8, speed: 90, life: 0.5, size: 3, gravity: -120, colors: ['#ffd24a', '#fff3b0', '#f5a623'] });
+      audio.sfx('coin');
     } else if (ev.type === 'heart') {
       burst(particles, ev.x, ev.y, { count: 10, speed: 100, life: 0.7, size: 4, gravity: -80, colors: ['#ff8a9e', '#e84a5f', '#ffffff'] });
+      audio.sfx('heart');
     } else if (ev.type === 'stomp' || ev.type === 'kill') {
       burst(particles, ev.x, ev.y, { count: 28, speed: 220, life: 0.7, size: 6, gravity: 420, colors: ['#e74c3c', '#f39c12', '#c0392b', '#8e44ad', '#f1c40f'] });
       burst(particles, ev.x, ev.y, { count: 12, speed: 90, life: 0.5, size: 3, colors: ['#ffffff', '#ffeaa7'] });
+      audio.sfx('stomp');
     } else if (ev.type === 'timeout') {
       burst(particles, ev.x, ev.y, { count: 30, speed: 260, life: 0.8, size: 6, gravity: 300, colors: ['#e74c3c', '#ff6b6b', '#c0392b', '#ffffff'] });
       burst(particles, ev.x, ev.y, { count: 16, speed: 120, life: 0.6, size: 4, colors: ['#ffb52e', '#ffd24a', '#ffffff'] });
+      audio.sfx('damage');
     } else if (ev.type === 'invincible') {
       burst(particles, ev.x, ev.y, { count: 16, speed: 150, life: 0.6, size: 4, colors: ['#b3a4ff', '#7b68ee', '#ffffff'] });
+      audio.sfx('powerup');
     } else if (ev.type === 'big') {
       burst(particles, ev.x, ev.y, { count: 16, speed: 150, life: 0.6, size: 4, colors: ['#8cf0b0', '#2ecc71', '#ffffff'] });
+      audio.sfx('powerup');
     } else if (ev.type === 'win') {
       burst(particles, ev.x, ev.y, { count: 30, speed: 200, life: 1.0, size: 5, colors: ['#ffd24a', '#fff3b0', '#ffb52e', '#ffffff'] });
+      audio.sfx('win');
     } else if (ev.type === 'bounce') {
       burst(particles, ev.x, ev.y, { count: 12, speed: 140, life: 0.5, size: 3, gravity: -60, colors: ['#8cf0b0', '#5dce6b', '#ffffff'] });
+      audio.sfx('jump');
     } else if (ev.type === 'portal') {
       burst(particles, ev.x, ev.y, { count: 18, speed: 160, life: 0.6, size: 4, colors: ['#b3a4ff', '#f0a8d0', '#ffffff'] });
+      audio.sfx('portal');
     } else if (ev.type === 'shoe') {
       burst(particles, ev.x, ev.y, { count: 12, speed: 130, life: 0.5, size: 3, colors: ['#ffb52e', '#ffd24a', '#ffffff'] });
+      audio.sfx('powerup');
     } else if (ev.type === 'shield') {
       burst(particles, ev.x, ev.y, { count: 14, speed: 120, life: 0.6, size: 4, colors: ['#5bc0ff', '#3aa5e0', '#ffffff'] });
+      audio.sfx('powerup');
     } else if (ev.type === 'magnet') {
       burst(particles, ev.x, ev.y, { count: 12, speed: 120, life: 0.6, size: 4, colors: ['#e04a4a', '#ff6b6b', '#ffffff'] });
+      audio.sfx('powerup');
     } else if (ev.type === 'dash') {
       burst(particles, ev.x, ev.y, { count: 16, speed: 200, life: 0.5, size: 4, colors: ['#ffb52e', '#ffd24a', '#ffffff'] });
+      audio.sfx('jump');
     } else if (ev.type === 'fan') {
       burst(particles, ev.x, ev.y, { count: 4, speed: 60, life: 0.4, size: 2, gravity: -200, colors: ['#cde', '#ffffff'] });
     } else if (ev.type === 'geyser') {
       burst(particles, ev.x, ev.y, { count: 6, speed: 80, life: 0.5, size: 3, gravity: -300, colors: ['#d6a05a', '#f0c882', '#ffffff'] });
+      audio.sfx('jump');
     } else if (ev.type === 'brickbreak') {
       burst(particles, ev.x, ev.y, { count: 14, speed: 160, life: 0.6, size: 5, gravity: 400, colors: ['#c07030', '#a05020', '#8a4a20'] });
+      audio.sfx('brick');
+    } else if (ev.type === 'damage') {
+      audio.sfx('damage');
+    } else if (ev.type === 'headbonk') {
+      audio.sfx('headbonk');
     }
   }
 }
@@ -113,6 +153,9 @@ function loop(now) {
   const t = now / 1000;
 
   if (phase === 'playing') {
+    if (input.state.jumpPressed) {
+      audio.sfx('jump');
+    }
     const events = stepGame(game, input.state, dt);
     input.clearJump();
     spawnEffects(events);
