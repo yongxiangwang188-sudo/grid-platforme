@@ -138,6 +138,30 @@ function overlay(title, lines, keyHint) {
   }
 }
 
+function celebrate() {
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const colors = ['#ffd24a', '#e84a5f', '#5bc0ff', '#8cf0b0', '#ff8a9e', '#c080f0', '#f5c542'];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const x = cx + Math.cos(a) * 60;
+    const y = cy + Math.sin(a) * 60 - 20;
+    burst(particles, x, y, { count: 14, speed: 220, life: 1.0, size: 5, gravity: 260, colors });
+  }
+  burst(particles, cx, cy - 30, { count: 30, speed: 280, life: 1.2, size: 6, gravity: 200, colors });
+}
+
+function regret() {
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const colors = ['#8899aa', '#667788', '#556677', '#445566'];
+  for (let i = 0; i < 6; i++) {
+    const x = cx - 80 + (i % 3) * 80;
+    const y = cy - 20 - (i % 2) * 40;
+    burst(particles, x, y, { count: 10, speed: 90, life: 1.1, size: 4, gravity: 60, colors });
+  }
+}
+
 function handleSpace() {
   if (input.state.jumpPressed) {
     input.clearJump();
@@ -172,14 +196,17 @@ function loop(now) {
       } else {
         phase = 'levelClear';
       }
+      celebrate();
     } else if (game.status === 'gameover') {
       run.score = game.score;
       run.lives = game.lives;
       saveBest(window.localStorage, game.score);
       phase = 'gameover';
+      regret();
     }
   } else if (phase === 'levelClear') {
     updateParticles(particles, dt);
+    if (Math.floor(t * 1.5) !== Math.floor((t - dt) * 1.5)) celebrate();
     render(ctx, game, canvas.width, canvas.height, t, cameraX(), particles);
     overlay(`第 ${run.levelIndex + 1} 关通过！`, [
       `得分 ${run.score}（最高 ${loadBest(window.localStorage)}）`,
@@ -191,14 +218,19 @@ function loop(now) {
     }
   } else if (phase === 'gameover') {
     updateParticles(particles, dt);
+    if (Math.floor(t * 1.2) !== Math.floor((t - dt) * 1.2)) regret();
     render(ctx, game, canvas.width, canvas.height, t, cameraX(), particles);
-    overlay('游戏结束', [`得分 ${run.score}（最高 ${loadBest(window.localStorage)}）`], '按空格重新开始');
+    overlay('游戏结束', [
+      `得分 ${run.score}（最高 ${loadBest(window.localStorage)}）`,
+      '菜就要练！',
+    ], '按空格重新开始');
     if (handleSpace()) {
       resetRun();
       startLevel(0);
     }
   } else if (phase === 'victory') {
     updateParticles(particles, dt);
+    if (Math.floor(t * 1.5) !== Math.floor((t - dt) * 1.5)) celebrate();
     render(ctx, game, canvas.width, canvas.height, t, cameraX(), particles);
     overlay('恭喜通关全部关卡！', [
       `总分 ${run.score}`,

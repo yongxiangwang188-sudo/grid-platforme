@@ -168,4 +168,10 @@ export function render(ctx, game, canvasW, canvasH, t, camX = 0, particles = nul
   ctx.textAlign = 'right';
   ctx.fillText(`⏱ ${Math.ceil(game.timeLeft)}s`, canvasW - 12, 24);
   ctx.textAlign = 'left';
+
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('王青杨 制作', canvasW - 12, canvasH - 8);
+  ctx.textAlign = 'left';
 }
