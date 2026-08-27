@@ -20,20 +20,24 @@ export function createAudio() {
   let musicOn = false;
   let muted = false;
 
-  function ensure() {
+  async function ensure() {
     if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
       master = ctx.createGain();
-      master.gain.value = 0.5;
+      master.gain.value = 0.9;
       master.connect(ctx.destination);
       musicGain = ctx.createGain();
-      musicGain.gain.value = 0.16;
+      musicGain.gain.value = 0.22;
       musicGain.connect(master);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') {
+      try { await ctx.resume(); } catch (e) {}
+    }
   }
 
   function tone(freq, start, dur, type, vol, dest) {
+    if (!ctx || ctx.state !== 'running') return;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = type;
@@ -49,6 +53,7 @@ export function createAudio() {
   }
 
   function noise(start, dur, vol) {
+    if (!ctx || ctx.state !== 'running') return;
     const len = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -63,84 +68,70 @@ export function createAudio() {
     src.stop(ctx.currentTime + start + dur);
   }
 
-  function playStep() {
-    if (!ctx || !musicOn) return;
-    const beat = 0.16;
-    const melodyNote = MELODY[step % MELODY.length];
-    const bassNote = BASS[step % BASS.length];
-    if (melodyNote) {
-      tone(noteFreq(melodyNote), 0, beat * 0.9, 'square', 0.35, musicGain);
-    }
-    if (bassNote) {
-      tone(noteFreq(bassNote), 0, beat * 1.6, 'triangle', 0.55, musicGain);
-    }
-    step = (step + 1) % MELODY.length;
-  }
-
-  function startMusic() {
-    ensure();
+  async function startMusic() {
+    await ensure();
     if (musicOn) return;
     musicOn = true;
     step = 0;
     const beat = 0.16;
-    musicTimer = setInterval(() => {
-      if (ctx.state === 'suspended') return;
-      const lookahead = 0.08;
-      const next = ctx.currentTime + lookahead;
+    const tick = () => {
+      if (!musicOn || muted || !ctx || ctx.state !== 'running') return;
       const idx = step % MELODY.length;
       const m = MELODY[idx];
       const b = BASS[idx];
       if (m) tone(noteFreq(m), 0, beat * 0.9, 'square', 0.35, musicGain);
       if (b) tone(noteFreq(b), 0, beat * 1.6, 'triangle', 0.55, musicGain);
       step = (step + 1) % MELODY.length;
-    }, beat * 1000);
+    };
+    tick();
+    musicTimer = setInterval(tick, beat * 1000);
   }
 
-  function sfx(type) {
-    ensure();
-    if (ctx.state === 'suspended' || muted) return;
+  async function sfx(type) {
+    await ensure();
+    if (muted || !ctx || ctx.state !== 'running') return;
     switch (type) {
       case 'coin':
-        tone(noteFreq(88), 0, 0.08, 'square', 0.3);
-        tone(noteFreq(95), 0.07, 0.14, 'square', 0.3);
+        tone(noteFreq(88), 0, 0.08, 'square', 0.4);
+        tone(noteFreq(95), 0.07, 0.14, 'square', 0.4);
         break;
       case 'jump':
-        tone(noteFreq(60), 0, 0.12, 'sawtooth', 0.25);
-        tone(noteFreq(72), 0.06, 0.1, 'sawtooth', 0.2);
+        tone(noteFreq(60), 0, 0.12, 'sawtooth', 0.3);
+        tone(noteFreq(72), 0.06, 0.1, 'sawtooth', 0.25);
         break;
       case 'stomp':
-        tone(noteFreq(50), 0, 0.1, 'square', 0.3);
-        tone(noteFreq(40), 0.05, 0.12, 'square', 0.3);
+        tone(noteFreq(50), 0, 0.1, 'square', 0.4);
+        tone(noteFreq(40), 0.05, 0.12, 'square', 0.4);
         break;
       case 'damage':
-        tone(noteFreq(65), 0, 0.2, 'sawtooth', 0.3);
-        tone(noteFreq(55), 0.1, 0.25, 'sawtooth', 0.3);
+        tone(noteFreq(65), 0, 0.2, 'sawtooth', 0.35);
+        tone(noteFreq(55), 0.1, 0.25, 'sawtooth', 0.35);
         break;
       case 'heart':
-        tone(noteFreq(76), 0, 0.12, 'triangle', 0.3);
-        tone(noteFreq(83), 0.08, 0.18, 'triangle', 0.3);
+        tone(noteFreq(76), 0, 0.12, 'triangle', 0.4);
+        tone(noteFreq(83), 0.08, 0.18, 'triangle', 0.4);
         break;
       case 'powerup':
-        tone(noteFreq(72), 0, 0.08, 'square', 0.3);
-        tone(noteFreq(79), 0.06, 0.08, 'square', 0.3);
-        tone(noteFreq(84), 0.12, 0.14, 'square', 0.3);
+        tone(noteFreq(72), 0, 0.08, 'square', 0.4);
+        tone(noteFreq(79), 0.06, 0.08, 'square', 0.4);
+        tone(noteFreq(84), 0.12, 0.14, 'square', 0.4);
         break;
       case 'win':
-        [72, 76, 79, 84, 88].forEach((n, i) => tone(noteFreq(n), i * 0.09, 0.18, 'triangle', 0.3));
+        [72, 76, 79, 84, 88].forEach((n, i) => tone(noteFreq(n), i * 0.09, 0.18, 'triangle', 0.4));
         break;
       case 'gameover':
-        [72, 69, 65, 60, 55].forEach((n, i) => tone(noteFreq(n), i * 0.12, 0.2, 'triangle', 0.3));
+        [72, 69, 65, 60, 55].forEach((n, i) => tone(noteFreq(n), i * 0.12, 0.2, 'triangle', 0.4));
         break;
       case 'brick':
-        noise(0, 0.1, 0.3);
-        tone(noteFreq(60), 0, 0.08, 'square', 0.25);
+        noise(0, 0.1, 0.4);
+        tone(noteFreq(60), 0, 0.08, 'square', 0.3);
         break;
       case 'portal':
-        tone(noteFreq(72), 0, 0.1, 'sine', 0.3);
-        tone(noteFreq(84), 0.08, 0.16, 'sine', 0.3);
+        tone(noteFreq(72), 0, 0.1, 'sine', 0.4);
+        tone(noteFreq(84), 0.08, 0.16, 'sine', 0.4);
         break;
       case 'headbonk':
-        tone(noteFreq(70), 0, 0.06, 'square', 0.28);
+        tone(noteFreq(70), 0, 0.06, 'square', 0.35);
         break;
     }
   }
@@ -152,7 +143,7 @@ export function createAudio() {
     toggleMute() {
       muted = !muted;
       if (ctx && master) {
-        master.gain.value = muted ? 0 : 0.5;
+        master.gain.value = muted ? 0 : 0.9;
       }
       return muted;
     },
